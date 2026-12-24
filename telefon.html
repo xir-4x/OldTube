@@ -1024,7 +1024,7 @@
                 if (key === tab) {
                     el.style.display = 'flex';
                     el.style.animation = 'none';
-                    void el.offsetWidth; // Animasyonu her geçişte yeniden tetikle
+                    void el.offsetWidth;
                     el.style.animation = 'floatIn 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
                 } else {
                     el.style.display = 'none';
@@ -1145,7 +1145,37 @@
         async function unbanUser() { await supabaseClient.from('users').update({ banned: false, ban_reason: null }).ilike('username', document.getElementById('banTargetUsername').value.trim()); alert('Ban kaldırıldı.'); }
         async function publishAnnouncement() { await supabaseClient.from('announcements').insert([{ message: document.getElementById('hbsMessage').value.trim() }]); alert('Yayınlandı.'); }
 
-        function shareCurrentVideo() { navigator.clipboard.writeText(window.location.href); alert('Kopyalandı!'); }
+        // TELEFONLARIN KENDİ (OEM) PAYLAŞIM MENÜSÜ
+        async function shareCurrentVideo() {
+            const sharerName = (currentUser && currentUser.username) ? currentUser.username : "Bir kullanıcı";
+            const videoName = (currentPlayingVideo && currentPlayingVideo.title) ? currentPlayingVideo.title : "bu videoyu";
+            const shareText = `${sharerName}, Size OldTube’ta paylaşılan ${videoName} bunu paylaştı. Hadi! Siz de gelin ve burada keyfinize bakın!`;
+            const shareUrl = window.location.href;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: `OldTube - ${videoName}`,
+                        text: shareText,
+                        url: shareUrl
+                    });
+                } catch (err) {
+                    // Kullanıcı paylaşım menüsünü iptal ederse sessizce geç
+                    if (err.name !== 'AbortError') {
+                        console.error('Paylaşım hatası:', err);
+                    }
+                }
+            } else {
+                // Desteklemeyen masaüstü tarayıcılar için panoya kopyalama yedeği
+                try {
+                    await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+                    alert("Paylaşım mesajı ve bağlantı kopyalandı!");
+                } catch {
+                    alert(`${shareText}\n${shareUrl}`);
+                }
+            }
+        }
+
         function openModal(id) { document.getElementById(id).style.display = 'flex'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
