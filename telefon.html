@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>OldTube - Mobil</title>
 
-    <!-- iPhone Ana Ekrana Ekle (Kedin Uygulama İkonu Olacak) -->
+    <!-- iPhone Ana Ekrana Ekle & Durum Çubuğu Rengi -->
+    <meta name="theme-color" id="themeColorMeta" content="#ffe5ec">
     <link rel="apple-touch-icon" sizes="180x180" href="IMG_0125.jpeg">
     <link rel="icon" type="image/jpeg" href="IMG_0125.jpeg">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -93,6 +94,7 @@
             flex-direction: column;
             align-items: center;
             transition: background 0.35s, color 0.3s;
+            padding-top: env(safe-area-inset-top);
         }
 
         body.profile-active-page {
@@ -104,7 +106,6 @@
             color: #ffffff;
         }
 
-        /* Telefon Çerçevesi (6.3 - 6.9 inç) */
         .app-shell {
             width: 100%;
             max-width: 440px;
@@ -138,7 +139,6 @@
             animation: glassShimmer 7s ease-in-out infinite;
         }
 
-        /* ROZETLER */
         .owner-badge {
             color: #ff0033 !important;
             font-weight: 900 !important;
@@ -179,7 +179,6 @@
             display: inline-block;
         }
 
-        /* OVAL / YUMUŞAK KÖŞE SİSTEMİ */
         [data-corners="sharp"] .btn,
         [data-corners="sharp"] .modal-content,
         [data-corners="sharp"] .video-card,
@@ -211,7 +210,6 @@
             border-radius: 18px !important;
         }
 
-        /* ÜST HEADER - Artık mod paneli alt barda olduğu için tema tuşu rahatça sığar */
         header {
             position: sticky;
             top: 8px;
@@ -301,7 +299,6 @@
             flex-shrink: 0;
         }
 
-        /* ARAMA ÇUBUĞU */
         .search-box {
             position: relative;
             display: flex;
@@ -358,7 +355,6 @@
 
         .search-result-item:active { background: var(--card-hover); }
 
-        /* BUTONLAR */
         .btn {
             padding: 10px 16px;
             border-radius: 999px;
@@ -404,7 +400,6 @@
         .sub-btn.subscribed { background: rgba(74, 85, 104, 0.85); color: #fff; }
         .sub-btn.not-subscribed { background: var(--button-bg); color: #fff; box-shadow: 0 4px 12px rgba(255, 0, 85, 0.35); }
 
-        /* ANA İÇERİK */
         main {
             padding: 14px 12px 16px 12px;
             display: flex;
@@ -423,7 +418,6 @@
         #normalView { display: flex; }
         #subscriptionsView, #profileView { display: none; }
 
-        /* VİDEO OYNATICI */
         .video-container {
             position: relative;
             padding-bottom: 56.25%;
@@ -467,7 +461,6 @@
         }
         .actions-bar::-webkit-scrollbar { display: none; }
 
-        /* YORUMLAR */
         .comments-section {
             margin-top: 6px;
             padding: 14px;
@@ -514,7 +507,6 @@
             width: 100%;
         }
 
-        /* VİDEO LİSTESİ */
         .section-heading { font-size: 15px; font-weight: 800; padding: 2px 6px; opacity: 0.92; }
         .sidebar { display: flex; flex-direction: column; gap: 10px; }
 
@@ -558,7 +550,6 @@
             overflow: hidden;
         }
 
-        /* KANAL KARTI */
         .channel-card {
             display: flex;
             justify-content: space-between;
@@ -576,7 +567,6 @@
 
         .channel-card:active { transform: scale(0.97); }
 
-        /* PROFİL SAYFASI */
         .profile-header {
             padding: 22px 16px;
             border-radius: 30px;
@@ -616,7 +606,6 @@
         .profile-videos-grid { display: flex; flex-direction: column; gap: 10px; }
         .clickable-user { cursor: pointer; text-decoration: underline; }
 
-        /* ALT NAVİGASYON BAR (LIQUID GLASS CAPSULE + MOD PANELİ BURADA) */
         .bottom-nav {
             position: fixed;
             bottom: max(12px, env(safe-area-inset-bottom));
@@ -683,7 +672,6 @@
             color: #1d9bf0;
         }
 
-        /* MODALLAR (LIQUID GLASS BOTTOM SHEET) */
         .modal {
             display: none;
             position: fixed;
@@ -759,7 +747,6 @@
             border: 1px solid var(--glass-border);
         }
 
-        /* POP-UP */
         .site-popup-overlay {
             position: fixed;
             inset: 0;
@@ -804,7 +791,6 @@
             width: 100%;
         }
 
-        /* MOD PANELİ */
         .mod-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
         .mod-tab-btn {
             flex: 1;
@@ -880,7 +866,6 @@
         </header>
 
         <main>
-            <!-- VİDEOLAR AKIŞI -->
             <div id="normalView">
                 <div class="video-container" id="playerHolder">
                     <div id="placeholder" class="placeholder-text">Videolar Yükleniyor...</div>
@@ -915,13 +900,11 @@
                 <aside class="sidebar" id="videoList"></aside>
             </div>
 
-            <!-- ABONE OLUNAN KANALLAR -->
             <div id="subscriptionsView">
                 <div class="section-heading">Abone Olduğun Kanallar</div>
                 <div id="subsChannelsList" style="display:flex; flex-direction:column; gap:10px;"></div>
             </div>
 
-            <!-- DİNAMİK PROFİL SAYFASI -->
             <div id="profileView">
                 <div class="profile-header" id="profileHeaderCard">
                     <img id="profileAvatarDisplay" class="profile-avatar-large" src="" alt="Profil">
@@ -944,7 +927,6 @@
             </div>
         </main>
 
-        <!-- ALT NAVİGASYON BAR (MOD PANELİ + YÜKLE YAN YANA) -->
         <nav class="bottom-nav">
             <button class="bottom-nav-item nav-active" id="btnNormal" onclick="switchTab('normal')">
                 <span class="nav-ico">🏠</span>
@@ -995,7 +977,6 @@
     <div class="modal" id="uploadModal">
         <div class="modal-content glass">
             <h3>🎬 Video Yükle</h3>
-
             <label class="form-label">📝 Video Başlığı</label>
             <input type="text" id="vTitle" placeholder="Dikkat çekici bir başlık yazın" maxlength="100" oninput="updateTitleCounter()">
             <span class="char-counter" id="titleCounter">0 / 100</span>
@@ -1028,7 +1009,6 @@
     <div class="modal" id="modPanelModal">
         <div class="modal-content glass">
             <h3>🛡️ Mod Paneli</h3>
-
             <div class="mod-tabs">
                 <button class="mod-tab-btn active" id="modTabBtn-warn" onclick="switchModTab('warn')">⚠️ Uyarı</button>
                 <button class="mod-tab-btn" id="modTabBtn-ban" onclick="switchModTab('ban')">⛔ Ban</button>
@@ -1073,7 +1053,6 @@
     <div class="modal" id="editProfileModal">
         <div class="modal-content glass">
             <h3>Profili Düzenle & Kişiselleştir</h3>
-
             <div class="token-badge" style="align-self:flex-start; cursor:default;">🪙 <span id="editModalTokenDisplay">0</span> Jeton</div>
 
             <label class="form-label">Profil Resmi:</label>
@@ -1926,7 +1905,17 @@
         function shareCurrentVideo() { navigator.clipboard.writeText(window.location.href); alert("Bağlantı Kopyalandı!"); }
         function openModal(id) { document.getElementById(id).style.display = 'flex'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-        function toggleTheme() { document.body.setAttribute('data-theme', document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); }
+
+        function toggleTheme() {
+            const isLight = document.body.getAttribute('data-theme') === 'light';
+            const nextTheme = isLight ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', nextTheme);
+
+            const metaTheme = document.getElementById('themeColorMeta');
+            if (metaTheme) {
+                metaTheme.setAttribute('content', nextTheme === 'dark' ? '#11060a' : '#ffe5ec');
+            }
+        }
     </script>
 </body>
 </html>
