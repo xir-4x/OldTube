@@ -2,517 +2,902 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>OldTube - Küresel Video Platformu</title>
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>OldTube</title>
+
+    <!-- iPhone Ana Ekrana Ekle -->
+    <link rel="apple-touch-icon" sizes="180x180" href="IMG_0125.jpeg">
+    <link rel="icon" type="image/jpeg" href="IMG_0125.jpeg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OldTube">
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
+        /* CİHAZ SEÇİM POP-UP EKRANI */
+        #deviceSelectOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 0, 5, 0.82);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            z-index: 99999;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-justify-content: center;
+            justify-content: center;
+            -webkit-align-items: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .device-select-box {
+            background: linear-gradient(160deg, #2b0f14 0%, #4a1620 100%);
+            border: 2px solid #ff0055;
+            box-shadow: 0 0 40px rgba(255, 0, 85, 0.4);
+            border-radius: 26px;
+            padding: 26px 22px;
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+
+        .device-select-box h2 {
+            font-size: 20px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .device-select-box p {
+            font-size: 13px;
+            opacity: 0.85;
+            margin-bottom: 18px;
+        }
+
+        .device-btn {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s, background 0.2s;
+        }
+
+        .device-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.02);
+        }
+
+        .device-btn.primary {
+            background: linear-gradient(135deg, #ff4d6d, #ff0055);
+            border: none;
+            box-shadow: 0 6px 18px rgba(255, 0, 85, 0.35);
+        }
+
+        .remember-choice {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 13px;
+            cursor: pointer;
+            opacity: 0.9;
+        }
+
+        .remember-choice input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
         :root {
-            --bg-gradient: linear-gradient(135deg, #ffc9b0 0%, #ff9a8b 45%, #ff7e8a 100%);
-            --header-bg: rgba(255, 70, 100, 0.55);
-            --card-bg: rgba(255, 255, 255, 0.7);
-            --card-hover: rgba(255, 235, 238, 0.95);
-            --text-color: #3a0b1f;
-            --subtext-color: #7a2e3a;
-            --glass-border: rgba(255, 210, 215, 0.75);
-            --glass-shadow: 0 8px 32px 0 rgba(180, 20, 60, 0.2);
-            --button-bg: linear-gradient(180deg, #ff5f6d 0%, #ff416c 100%);
+            --bg-gradient: radial-gradient(circle at 15% 15%, #ffe5ec 0%, #ffc2d4 35%, #ff9ebb 70%, #fb6f92 100%);
+            --header-bg: rgba(255, 255, 255, 0.36);
+            --bottom-nav-bg: rgba(255, 255, 255, 0.44);
+            --card-bg: rgba(255, 255, 255, 0.34);
+            --card-hover: rgba(255, 255, 255, 0.56);
+            --text-color: #2b0a14;
+            --subtext-color: #6b2438;
+            --glass-border: rgba(255, 255, 255, 0.65);
+            --glass-highlight: inset 0 1.5px 1px rgba(255, 255, 255, 0.85), inset 0 -1px 1px rgba(255, 255, 255, 0.25);
+            --glass-shadow: 0 12px 36px rgba(180, 20, 60, 0.16), var(--glass-highlight);
+            --button-bg: linear-gradient(135deg, rgba(255, 77, 109, 0.94) 0%, rgba(255, 0, 85, 0.96) 100%);
             --button-text: #ffffff;
-            --input-bg: rgba(255, 255, 255, 0.85);
-            
+            --input-bg: rgba(255, 255, 255, 0.54);
+            --accent: #ff0055;
             --profile-primary-color: #ff0055;
             --profile-page-bg: #0b2545;
             --profile-card-darker-bg: #051324;
         }
 
         [data-theme="dark"] {
-            --bg-gradient: linear-gradient(135deg, #2b0f14 0%, #4a1620 50%, #641f29 100%);
-            --header-bg: rgba(70, 16, 24, 0.75);
+            --bg-gradient: radial-gradient(circle at 15% 10%, #4a1525 0%, #240b14 45%, #11060a 100%);
+            --header-bg: rgba(30, 14, 20, 0.44);
+            --bottom-nav-bg: rgba(24, 10, 16, 0.52);
             --card-bg: rgba(255, 255, 255, 0.08);
-            --card-hover: rgba(255, 255, 255, 0.18);
-            --text-color: #ffe4e8;
-            --subtext-color: #ff9aa8;
-            --glass-border: rgba(255, 120, 130, 0.2);
-            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            --button-bg: linear-gradient(180deg, #ff416c 0%, #c9184a 100%);
+            --card-hover: rgba(255, 255, 255, 0.16);
+            --text-color: #fff0f3;
+            --subtext-color: #ffb3c6;
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-highlight: inset 0 1px 0.5px rgba(255, 255, 255, 0.3), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+            --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), var(--glass-highlight);
+            --button-bg: linear-gradient(135deg, rgba(255, 77, 109, 0.9) 0%, rgba(201, 24, 74, 0.95) 100%);
             --button-text: #ffffff;
-            --input-bg: rgba(30, 10, 14, 0.6);
+            --input-bg: rgba(255, 255, 255, 0.09);
+        }
+
+        @keyframes bgFloat {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes glassShimmer {
+            0% { transform: translateX(-120%) skewX(-22deg); }
+            100% { transform: translateX(220%) skewX(-22deg); }
+        }
+
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(45px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
         }
 
         * {
             box-sizing: border-box;
-            margin: 0; padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            transition: background 0.3s, color 0.3s;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
 
         body {
             background: var(--bg-gradient);
+            background-size: 200% 200%;
+            animation: bgFloat 14s ease-in-out infinite;
             background-attachment: fixed;
             color: var(--text-color);
             min-height: 100vh;
-            display: flex; flex-direction: column;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background 0.35s, color 0.3s;
         }
 
         body.profile-active-page {
             background: var(--profile-page-bg) !important;
+            animation: none;
+        }
+
+        body.profile-active-page .section-heading {
+            color: #ffffff;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 960px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-bottom: calc(96px + env(safe-area-inset-bottom));
         }
 
         .glass {
             background: var(--header-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
             border: 1px solid var(--glass-border);
             box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+            pointer-events: none;
+            animation: glassShimmer 7s ease-in-out infinite;
         }
 
         .owner-badge {
             color: #ff0033 !important;
             font-weight: 900 !important;
-            letter-spacing: 1px;
-            text-shadow: 0 0 8px rgba(255, 0, 51, 0.4);
-            margin-left: 6px;
+            font-size: 11px;
+            letter-spacing: 0.6px;
+            text-shadow: 0 0 8px rgba(255, 0, 51, 0.35);
+            margin-left: 4px;
             display: inline-block;
         }
 
         .token-badge {
-            display: flex; align-items: center; gap: 4px;
-            background: linear-gradient(135deg, #ffd700, #ff9f1c);
-            color: #3a0b1f; font-weight: 900; font-size: 12px;
-            padding: 7px 12px; border-radius: 14px; cursor: pointer;
-            box-shadow: 0 2px 8px rgba(255, 159, 28, 0.4);
-            border: 1px solid rgba(255,255,255,0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.94), rgba(255, 159, 28, 0.96));
+            color: #3a0b1f;
+            font-weight: 900;
+            font-size: 11px;
+            padding: 5px 9px;
+            border-radius: 999px !important;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 159, 28, 0.35), inset 0 1px 0 rgba(255,255,255,0.65);
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .premium-badge {
             background: linear-gradient(135deg, #a855f7, #6366f1);
-            color: #fff; font-weight: 900; font-size: 10px;
-            padding: 2px 8px; border-radius: 8px; margin-left: 6px;
-            display: inline-block; letter-spacing: 0.5px;
-        }
-
-        /* OVAL / KESKİN HAT SİSTEMİ */
-        [data-corners="sharp"] .btn,
-        [data-corners="sharp"] .modal-content,
-        [data-corners="sharp"] .video-card,
-        [data-corners="sharp"] .channel-card,
-        [data-corners="sharp"] .video-card img,
-        [data-corners="sharp"] .comment-content,
-        [data-corners="sharp"] .site-popup-box,
-        [data-corners="sharp"] .site-popup-close-btn,
-        [data-corners="sharp"] .token-badge,
-        [data-corners="sharp"] .premium-badge,
-        [data-corners="sharp"] .mod-tab-btn,
-        [data-corners="sharp"] .mod-video-row,
-        [data-corners="sharp"] .mod-danger-btn,
-        [data-corners="sharp"] .search-box,
-        [data-corners="sharp"] .search-results-dropdown,
-        [data-corners="sharp"] .search-result-item,
-        [data-corners="sharp"] .thumb-preview-box,
-        [data-corners="sharp"] .file-drop-info,
-        [data-corners="sharp"] .actions-bar,
-        [data-corners="sharp"] .video-details,
-        [data-corners="sharp"] .profile-header,
-        [data-corners="sharp"] .comments-section,
-        [data-corners="sharp"] input,
-        [data-corners="sharp"] textarea,
-        [data-corners="sharp"] select {
-            border-radius: 4px !important;
+            color: #fff;
+            font-weight: 800;
+            font-size: 10px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            margin-left: 4px;
+            display: inline-block;
         }
 
         header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 12px 20px; margin: 10px; border-radius: 20px;
-            position: sticky; top: 10px; z-index: 100; gap: 10px; flex-wrap: wrap;
+            position: sticky;
+            top: 8px;
+            z-index: 100;
+            margin: 8px 10px 0 10px;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-radius: 26px !important;
+            overflow: visible;
+        }
+
+        header::after { border-radius: 26px; }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            flex-wrap: nowrap;
         }
 
         .logo {
-            font-size: 24px; font-weight: 900;
-            background: linear-gradient(45deg, #ff416c, #ff4b2b);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            font-size: 18px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff4d6d, #ff0055);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             cursor: pointer;
+            letter-spacing: -0.4px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
         }
 
-        /* 🔎 KANAL ARAMA ÇUBUĞU */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            flex-wrap: nowrap;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50% !important;
+            border: 1px solid var(--glass-border);
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: var(--glass-highlight);
+            color: var(--text-color);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            cursor: pointer;
+            flex-shrink: 0;
+            padding: 0;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .icon-btn:active { transform: scale(0.88); }
+
+        .header-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50% !important;
+            object-fit: cover;
+            border: 2px solid var(--glass-border);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        #userInfo { display: none; align-items: center; gap: 6px; flex-shrink: 0; }
+
         .search-box {
             position: relative;
-            display: flex; align-items: center; gap: 5px; flex: 1; max-width: 380px;
-            margin: 0 10px; background: var(--input-bg);
-            border: 1px solid var(--glass-border); border-radius: 14px;
-            padding: 3px 6px 3px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-highlight);
+            border-radius: 999px;
+            padding: 9px 14px;
+            width: 100%;
         }
 
-        .search-icon { opacity: 0.6; font-size: 14px; }
-
         .search-box input {
-            flex: 1; border: none; background: transparent;
-            color: var(--text-color); outline: none; font-size: 13px;
-            padding: 6px 0;
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: var(--text-color);
+            outline: none;
+            font-size: 14px;
         }
 
         .search-results-dropdown {
-            position: absolute; top: 110%; left: 0; width: 100%;
-            background: var(--header-bg); backdrop-filter: blur(15px);
-            border: 1px solid var(--glass-border); border-radius: 14px;
-            max-height: 250px; overflow-y: auto; display: none;
-            flex-direction: column; gap: 4px; padding: 6px; z-index: 150;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 100%;
+            background: var(--header-bg);
+            backdrop-filter: blur(30px) saturate(190%);
+            -webkit-backdrop-filter: blur(30px) saturate(190%);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            max-height: 240px;
+            overflow-y: auto;
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            padding: 8px;
+            z-index: 150;
             box-shadow: var(--glass-shadow);
+            animation: floatIn 0.2s ease;
         }
 
         .search-result-item {
-            padding: 8px 12px; border-radius: 10px; cursor: pointer;
-            display: flex; justify-content: space-between; align-items: center;
-            font-weight: bold; font-size: 13px;
+            padding: 10px 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 13px;
         }
+
         .search-result-item:hover { background: var(--card-hover); }
 
-        .nav-buttons { display: flex; gap: 8px; }
-        
         .btn {
-            padding: 8px 14px; border-radius: 14px;
+            padding: 10px 16px;
+            border-radius: 999px;
             border: 1px solid var(--glass-border);
-            background: var(--card-bg); color: var(--text-color);
-            cursor: pointer; font-weight: bold; font-size: 13px;
-            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: var(--glass-highlight);
+            color: var(--text-color);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s;
         }
 
-        .btn.nav-active {
-            background: #ff0055 !important;
-            color: #ffffff !important;
-            border-color: #ff0055 !important;
-            box-shadow: 0 4px 12px rgba(255, 0, 85, 0.3);
+        .btn:active { transform: scale(0.93); }
+
+        .btn-primary {
+            background: var(--button-bg);
+            color: var(--button-text);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 6px 18px rgba(255, 0, 85, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
         }
 
-        .btn-primary { background: var(--button-bg); color: var(--button-text); }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
+        .btn-sm { padding: 7px 12px; font-size: 12px; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .sub-btn {
-            padding: 6px 14px; border-radius: 10px; font-size: 12px;
-            font-weight: bold; cursor: pointer; border: none; margin-left: 8px;
-            transition: transform 0.2s, background 0.2s;
-        }
-        .sub-btn:active { transform: scale(0.95); }
-        .sub-btn.subscribed { background: #4a5568; color: #fff; }
-        .sub-btn.not-subscribed { background: #ff0055; color: #fff; box-shadow: 0 2px 8px rgba(255,0,85,0.4); }
-
-        .user-section { display: flex; align-items: center; gap: 8px; }
-        .header-avatar {
-            width: 34px; height: 34px; border-radius: 50%;
-            object-fit: cover; border: 2px solid var(--glass-border); cursor: pointer;
+            padding: 7px 15px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.3);
         }
 
-        main { display: flex; padding: 0 10px 20px 10px; gap: 15px; flex: 1; }
+        .sub-btn.subscribed { background: rgba(74, 85, 104, 0.85); color: #fff; }
+        .sub-btn.not-subscribed { background: var(--button-bg); color: #fff; }
 
-        #normalView { display: flex; width: 100%; gap: 15px; }
-        #subscriptionsView { display: none; width: 100%; flex-direction: column; gap: 10px; }
-        
-        .player-section { flex: 3; display: flex; flex-direction: column; gap: 12px; }
+        main {
+            padding: 14px 12px 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+        }
+
+        #normalView, #subscriptionsView, #profileView {
+            flex-direction: column;
+            gap: 14px;
+            width: 100%;
+            animation: floatIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #normalView { display: flex; }
+        #subscriptionsView, #profileView { display: none; }
 
         .video-container {
-            position: relative; padding-bottom: 56.25%; height: 0;
-            border-radius: 20px; overflow: hidden;
-            border: 2px solid var(--glass-border); background: #000;
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 26px;
+            overflow: hidden;
+            border: 1.5px solid var(--glass-border);
+            background: #000;
+            box-shadow: var(--glass-shadow);
         }
 
-        .video-container video {
-            position: absolute; top: 0; left: 0;
-            width: 100%; height: 100%; border: none; outline: none;
-        }
+        .video-container video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 
         .placeholder-text {
-            position: absolute; top: 50%; left: 50%;
-            transform: translate(-50%, -50%); color: #fff; text-align: center; width: 90%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            text-align: center;
+            font-size: 14px;
+            width: 85%;
+            opacity: 0.85;
+        }
+
+        .video-details {
+            padding: 16px;
+            border-radius: 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
         .actions-bar {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--glass-border);
-            flex-wrap: wrap; gap: 8px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 10px 0 2px 0;
+            border-top: 1px solid var(--glass-border);
         }
 
         .comments-section {
-            margin-top: 10px; padding: 15px; border-radius: 18px;
-            display: flex; flex-direction: column; gap: 10px;
+            margin-top: 6px;
+            padding: 14px;
+            border-radius: 22px;
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
 
         .comment-input-box { display: flex; gap: 8px; }
         .comment-input-box input {
-            flex: 1; padding: 10px; border-radius: 12px;
-            border: 1px solid var(--glass-border); background: var(--input-bg);
-            color: var(--text-color); outline: none; font-size: 13px;
-        }
-
-        .comment-list { display: flex; flex-direction: column; gap: 10px; }
-        .comment-item { display: flex; gap: 10px; align-items: flex-start; }
-        .comment-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
-        .comment-content { background: var(--card-bg); padding: 8px 12px; border-radius: 12px; border: 1px solid var(--glass-border); width: 100%; }
-
-        .sidebar {
-            flex: 1.2; display: flex; flex-direction: column;
-            gap: 10px; max-height: calc(100vh - 100px); overflow-y: auto;
-        }
-
-        /* RESİMLİ VİDEO KARTI */
-        .video-card {
-            display: flex; gap: 10px; cursor: pointer;
-            background: var(--card-bg); padding: 8px; border-radius: 14px;
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 999px;
             border: 1px solid var(--glass-border);
-        }
-        .video-card:hover { background: var(--card-hover); }
-        .video-card img { width: 110px; height: 65px; object-fit: cover; border-radius: 10px; background: #333; }
-        .video-card-info { flex: 1; }
-        .video-card-info h4 {
-            font-size: 12px; color: var(--text-color);
-            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+            background: var(--input-bg);
+            color: var(--text-color);
+            outline: none;
+            font-size: 13px;
         }
 
-        /* KANAL KARTI */
+        .comment-list { display: flex; flex-direction: column; gap: 8px; }
+        .comment-item { display: flex; gap: 8px; align-items: flex-start; }
+        .comment-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+        .comment-content { background: var(--input-bg); padding: 9px 14px; border-radius: 18px; border: 1px solid var(--glass-border); width: 100%; }
+
+        .section-heading { font-size: 15px; font-weight: 800; padding: 2px 6px; opacity: 0.92; }
+        .sidebar { display: flex; flex-direction: column; gap: 10px; }
+
+        .video-card {
+            display: flex;
+            gap: 12px;
+            cursor: pointer;
+            background: var(--card-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            padding: 10px;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            align-items: center;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+        }
+
+        .video-card:hover { background: var(--card-hover); transform: translateY(-2px); }
+        .video-card img { width: 140px; height: 82px; object-fit: cover; border-radius: 18px; background: #222; flex-shrink: 0; }
+        .video-card-info { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+        .video-card-info h4 { font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--text-color); }
+
         .channel-card {
-            display: flex; justify-content: space-between; align-items: center;
-            background: var(--card-bg); padding: 14px 18px; border-radius: 16px;
-            border: 1px solid var(--glass-border); cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 12px 14px;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            cursor: pointer;
         }
-        .channel-card:hover { background: var(--card-hover); }
 
-        /* PROFİL SAYFASI YAPISI */
-        #profileView { display: none; width: 100%; flex-direction: column; gap: 20px; }
         .profile-header {
-            padding: 30px; border-radius: 24px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+            padding: 22px 16px;
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
             background: var(--profile-card-darker-bg) !important;
             border: 3px solid var(--profile-primary-color) !important;
-            box-shadow: 0 0 25px var(--profile-primary-color) !important;
-            position: relative;
-        }
-        .profile-avatar-large { 
-            width: 95px; height: 95px; border-radius: 50%; 
-            object-fit: cover; border: 3px solid var(--profile-primary-color) !important; 
-        }
-        
-        .profile-name-text {
-            color: var(--profile-primary-color) !important;
-            font-size: 26px; font-weight: 900;
+            box-shadow: 0 0 24px var(--profile-primary-color) !important;
         }
 
-        .profile-videos-grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px;
-        }
+        .profile-avatar-large { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid var(--profile-primary-color) !important; }
+        .profile-name-text { color: var(--profile-primary-color) !important; font-size: 22px; font-weight: 900; }
 
         .music-player-box {
-            display: flex; align-items: center; gap: 10px;
-            background: rgba(0,0,0,0.4); padding: 8px 15px; border-radius: 12px; margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            max-width: 360px;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 10px 12px;
+            border-radius: 18px;
+            margin-top: 4px;
         }
 
-        .clickable-user {
-            cursor: pointer; text-decoration: underline;
+        .music-player-box audio { width: 100%; height: 32px; }
+        .profile-videos-grid { display: flex; flex-direction: column; gap: 10px; }
+        .clickable-user { cursor: pointer; text-decoration: underline; }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: max(12px, env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 20px);
+            max-width: 480px;
+            background: var(--bottom-nav-bg);
+            backdrop-filter: blur(34px) saturate(210%);
+            -webkit-backdrop-filter: blur(34px) saturate(210%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            border-radius: 999px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 6px;
+            z-index: 120;
+            overflow: hidden;
         }
-        .clickable-user:hover { color: #ff0055; }
+
+        .bottom-nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            background: transparent;
+            border: none;
+            color: var(--subtext-color);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 8px 4px;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .bottom-nav-item .nav-ico { font-size: 18px; }
+        .bottom-nav-item.nav-active { color: #fff; background: var(--button-bg); }
+        .bottom-nav-item.mod-nav-btn { color: #1d9bf0; }
 
         .modal {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 200;
-            justify-content: center; align-items: center; padding: 10px;
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.52);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 250;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
         }
+
         .modal-content {
-            padding: 20px; border-radius: 20px; width: 100%; max-width: 400px;
-            display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow-y: auto;
+            width: 100%;
+            max-width: 440px;
+            padding: 22px 18px;
+            border-radius: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 88vh;
+            overflow-y: auto;
+            animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
+
         .modal-content input, .modal-content select, .modal-content textarea {
-            padding: 10px; border-radius: 10px; border: 1px solid var(--glass-border);
-            background: var(--input-bg); color: var(--text-color); outline: none; font-size: 13px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            background: var(--input-bg);
+            color: var(--text-color);
+            outline: none;
+            font-size: 14px;
+            width: 100%;
         }
 
-        .form-label {
-            font-size: 12px; font-weight: 800; opacity: 0.85; margin-top: 4px;
-            display: flex; align-items: center; gap: 5px;
-        }
-        .upload-hint {
-            font-size: 11px; opacity: 0.65; margin-top: -6px;
-        }
-        .char-counter {
-            font-size: 11px; opacity: 0.6; align-self: flex-end; margin-top: -6px;
-        }
-        .file-drop-info {
-            display: none; font-size: 12px; padding: 8px 10px; border-radius: 10px;
-            background: var(--input-bg); border: 1px solid var(--glass-border);
-            align-items: center; gap: 8px;
-        }
+        .form-label { font-size: 12px; font-weight: 800; opacity: 0.92; margin-top: 4px; }
+        .upload-hint { font-size: 11px; opacity: 0.72; margin-top: -4px; }
+        .char-counter { font-size: 11px; opacity: 0.6; align-self: flex-end; margin-top: -6px; }
+        .file-drop-info { display: none; font-size: 12px; padding: 10px 12px; border-radius: 16px; background: var(--input-bg); border: 1px solid var(--glass-border); align-items: center; gap: 8px; }
         .file-drop-info.active { display: flex; }
-        .thumb-preview-box {
-            display: none; width: 100%; height: 140px; border-radius: 12px;
-            object-fit: cover; border: 1px solid var(--glass-border); margin-top: 2px;
-        }
+        .thumb-preview-box { display: none; width: 100%; height: 150px; border-radius: 18px; object-fit: cover; border: 1px solid var(--glass-border); }
         .thumb-preview-box.active { display: block; }
-        .modal-section-divider {
-            height: 1px; background: var(--glass-border); margin: 6px 0; border: none;
-        }
+        .modal-section-divider { height: 1px; background: var(--glass-border); margin: 6px 0; border: none; }
+        .color-picker-group { display: flex; align-items: center; justify-content: space-between; background: var(--input-bg); padding: 10px 14px; border-radius: 16px; border: 1px solid var(--glass-border); }
 
-        /* ÖZGÜN SİTE POP-UP SİSTEMİ */
         .site-popup-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(20, 0, 5, 0.65); backdrop-filter: blur(6px);
-            z-index: 500; display: flex; justify-content: center; align-items: center;
-            padding: 16px; animation: sitePopupFadeIn 0.25s ease;
-        }
-        @keyframes sitePopupFadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes sitePopupPop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-        .site-popup-box {
-            background: linear-gradient(160deg, #2b0f14 0%, #4a1620 100%);
-            border: 2px solid var(--profile-primary-color, #ff0055);
-            box-shadow: 0 0 40px rgba(255, 0, 85, 0.35);
-            border-radius: 22px; padding: 26px; max-width: 380px; width: 100%;
-            text-align: center; color: #ffe4e8; animation: sitePopupPop 0.3s ease;
-        }
-        .site-popup-icon { font-size: 42px; margin-bottom: 8px; }
-        .site-popup-title { font-size: 18px; font-weight: 900; margin-bottom: 8px; }
-        .site-popup-message { font-size: 13px; line-height: 1.5; opacity: 0.9; white-space: pre-wrap; }
-        .site-popup-close-btn {
-            margin-top: 18px; padding: 10px 22px; border-radius: 12px; border: none;
-            background: linear-gradient(180deg, #ff5f6d 0%, #ff416c 100%); color: #fff;
-            font-weight: bold; cursor: pointer; font-size: 13px;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 0, 5, 0.62);
+            backdrop-filter: blur(12px);
+            z-index: 500;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
         }
 
-        /* MOD PANELİ */
-        .mod-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
-        .mod-tab-btn {
-            flex: 1; min-width: 90px; padding: 8px; border-radius: 10px; border: 1px solid var(--glass-border);
-            background: var(--input-bg); color: var(--text-color); font-size: 11px; font-weight: bold;
-            cursor: pointer; text-align: center;
+        .site-popup-box {
+            background: linear-gradient(160deg, rgba(43, 15, 20, 0.85) 0%, rgba(74, 22, 32, 0.88) 100%);
+            border: 1.5px solid var(--profile-primary-color, #ff0055);
+            border-radius: 28px;
+            padding: 24px 20px;
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+            color: #ffe4e8;
         }
+
+        .site-popup-icon { font-size: 40px; margin-bottom: 8px; }
+        .site-popup-title { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+        .site-popup-message { font-size: 13px; line-height: 1.5; opacity: 0.92; white-space: pre-wrap; }
+        .site-popup-close-btn { margin-top: 16px; padding: 12px 26px; border-radius: 999px; border: none; background: var(--button-bg); color: #fff; font-weight: 800; cursor: pointer; font-size: 14px; width: 100%; }
+
+        .mod-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+        .mod-tab-btn { flex: 1; min-width: 78px; padding: 9px 6px; border-radius: 999px; border: 1px solid var(--glass-border); background: var(--input-bg); color: var(--text-color); font-size: 12px; font-weight: 700; cursor: pointer; }
         .mod-tab-btn.active { background: #1d9bf0; color: #fff; border-color: #1d9bf0; }
         .mod-tab-panel { display: none; flex-direction: column; gap: 8px; }
         .mod-tab-panel.active { display: flex; }
-        .mod-video-row {
-            display: flex; justify-content: space-between; align-items: center;
-            background: var(--input-bg); padding: 8px 10px; border-radius: 10px;
-            border: 1px solid var(--glass-border); font-size: 12px; gap: 8px;
-        }
-        .mod-video-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .mod-danger-btn {
-            background: #d90429; color: #fff; border: none; border-radius: 8px;
-            padding: 5px 10px; font-size: 11px; font-weight: bold; cursor: pointer; flex-shrink: 0;
-        }
-
-        .color-picker-group {
-            display: flex; align-items: center; justify-content: space-between;
-            background: var(--input-bg); padding: 8px 12px; border-radius: 10px; border: 1px solid var(--glass-border);
-        }
-
-        @media (max-width: 900px) {
-            #normalView { flex-direction: column; }
-            header { justify-content: space-between; padding: 10px 15px; }
-            .search-box { order: 3; max-width: 100%; width: 100%; margin: 5px 0; }
-            .sidebar { max-height: none; }
-        }
+        .mod-video-row { display: flex; justify-content: space-between; align-items: center; background: var(--input-bg); padding: 10px 12px; border-radius: 16px; border: 1px solid var(--glass-border); font-size: 12px; gap: 8px; }
+        .mod-danger-btn { background: #d90429; color: #fff; border: none; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
     </style>
 </head>
 <body data-theme="light">
 
-    <header class="glass">
-        <div class="logo" onclick="switchTab('normal')">📺 OldTube</div>
+    <!-- CİHAZ SEÇİM POP-UP -->
+    <div id="deviceSelectOverlay" style="display:none;">
+        <div class="device-select-box">
+            <div style="font-size: 40px; margin-bottom: 6px;">📺</div>
+            <h2>OldTube'a Hoş Geldin!</h2>
+            <p>Hangi cihazdan giriş yapıyorsun? Sana en uygun sürümü açalım:</p>
 
-        <!-- 🔎 KANAL ARAMA ÇUBUĞU VE DROPDOWN -->
-        <div class="search-box">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="searchInput" placeholder="Kanal / Kullanıcı ara..." oninput="handleChannelSearch()" onfocus="handleChannelSearch()">
-            <div class="search-results-dropdown" id="searchResultsDropdown"></div>
+            <button class="device-btn primary" onclick="selectDevice('desktop')">💻 Masaüstü (Burada Kal)</button>
+            <button class="device-btn" onclick="selectDevice('mobile')">📱 Mobil Sürüm</button>
+            <button class="device-btn" onclick="selectDevice('legacy')">📟 Legacy iOS (iPhone 4S / 5S)</button>
+
+            <label class="remember-choice">
+                <input type="checkbox" id="rememberDeviceCheck" checked>
+                <span>Bu seçimi kaydet (bir daha sorma)</span>
+            </label>
         </div>
+    </div>
 
-        <div class="nav-buttons">
-            <button class="btn nav-active" id="btnNormal" onclick="switchTab('normal')">🏠 Videolar</button>
-            <button class="btn" id="btnSubs" onclick="switchTab('subscriptions')">🔔 Abonelikler</button>
-            <button class="btn" id="btnProfile" onclick="switchTab('profile', currentUser ? currentUser.username : null)" style="display:none;">👤 Profilim</button>
-        </div>
+    <script>
+        (function () {
+            var STORAGE_KEY = 'oldtube_device_choice';
+            var MOBILE_URL = 'https://old-tube-three.vercel.app/telefon.html';
+            var LEGACY_URL = 'https://old-tube-three.vercel.app/legacyphone.html';
 
-        <div class="user-section">
-            <div id="tokenDisplayBox" class="token-badge" style="display:none;" onclick="switchTab('profile', currentUser ? currentUser.username : null)">
-                🪙 <span id="tokenDisplay">0</span>
-            </div>
-            <button class="btn" id="modPanelBtn" onclick="openModPanel()" style="display:none; background:#1d9bf0; color:#fff; border-color:#1d9bf0;">🛡️ Mod Paneli</button>
-            <button class="btn btn-primary" id="uploadBtn" onclick="openModal('uploadModal')" style="display:none;">⬆️ Yükle</button>
-            <div id="authButtons" style="display:flex; gap:5px;">
-                <button class="btn" onclick="openModal('loginModal')">🔑 Giriş</button>
-                <button class="btn btn-primary" onclick="openModal('registerModal')">✨ Kaydol</button>
-            </div>
-            <div id="userInfo" style="display:none; align-items:center; gap:8px;">
-                <img id="headerAvatarImg" class="header-avatar" src="" onclick="switchTab('profile', currentUser.username)">
-                <span id="usernameDisplay" class="clickable-user" style="font-weight: bold; font-size: 13px;" onclick="switchTab('profile', currentUser.username)"></span>
-                <button class="btn" onclick="logout()">🚪 Çıkış</button>
-            </div>
-            <button class="btn" onclick="toggleTheme()">🌙</button>
-        </div>
-    </header>
+            if (window.location.search.indexOf('secim=sifirla') !== -1) {
+                localStorage.removeItem(STORAGE_KEY);
+            }
 
-    <main>
-        <!-- VİDEOLAR AKIŞI -->
-        <div id="normalView">
-            <section class="player-section">
+            var savedChoice = localStorage.getItem(STORAGE_KEY);
+
+            if (savedChoice === 'mobile') {
+                window.location.href = MOBILE_URL;
+                return;
+            } else if (savedChoice === 'legacy') {
+                window.location.href = LEGACY_URL;
+                return;
+            } else if (savedChoice === 'desktop') {
+                return;
+            }
+
+            document.getElementById('deviceSelectOverlay').style.display = 'flex';
+
+            window.selectDevice = function (choice) {
+                var remember = document.getElementById('rememberDeviceCheck').checked;
+                if (remember) {
+                    localStorage.setItem(STORAGE_KEY, choice);
+                }
+
+                if (choice === 'mobile') {
+                    window.location.href = MOBILE_URL;
+                } else if (choice === 'legacy') {
+                    window.location.href = LEGACY_URL;
+                } else {
+                    document.getElementById('deviceSelectOverlay').style.display = 'none';
+                }
+            };
+        })();
+    </script>
+
+    <div class="app-shell">
+        <header class="glass">
+            <div class="header-top">
+                <div class="logo" onclick="switchTab('normal')">📺 OldTube</div>
+
+                <div class="header-actions">
+                    <div id="tokenDisplayBox" class="token-badge" style="display:none;" onclick="switchTab('profile', currentUser ? currentUser.username : null)">
+                        🪙 <span id="tokenDisplay">0</span>
+                    </div>
+
+                    <div id="authButtons" style="display:flex; gap:5px;">
+                        <button class="btn btn-sm" onclick="openModal('loginModal')">Giriş</button>
+                        <button class="btn btn-sm btn-primary" onclick="openModal('registerModal')">Kaydol</button>
+                    </div>
+
+                    <div id="userInfo">
+                        <img id="headerAvatarImg" class="header-avatar" src="" onclick="switchTab('profile', currentUser.username)">
+                        <button class="icon-btn" onclick="logout()" title="Çıkış Yap">🚪</button>
+                    </div>
+
+                    <button class="icon-btn" onclick="toggleTheme()" title="Tema Değiştir">🌙</button>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" id="searchInput" placeholder="Kanal / Kullanıcı ara..." oninput="handleChannelSearch()" onfocus="handleChannelSearch()">
+                <div class="search-results-dropdown" id="searchResultsDropdown"></div>
+            </div>
+        </header>
+
+        <main>
+            <div id="normalView">
                 <div class="video-container" id="playerHolder">
                     <div id="placeholder" class="placeholder-text">Videolar Yükleniyor...</div>
                 </div>
+
                 <div class="video-details glass">
-                    <h2 id="videoTitle" style="font-size: 18px;">Bir video seçin</h2>
-                    <div style="display:flex; align-items:center; gap:8px; margin: 6px 0;">
-                        <p id="videoAuthor" style="font-weight: bold; font-size: 13px;"></p>
+                    <h2 id="videoTitle" style="font-size: 16px; font-weight: 800;">Bir video seçin</h2>
+                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+                        <p id="videoAuthor" style="font-weight: 700; font-size: 13px;"></p>
                         <div id="subButtonContainer"></div>
                     </div>
-                    <p id="videoDescription" style="font-size: 13px;"></p>
+                    <p id="videoDescription" style="font-size: 13px; opacity: 0.85;"></p>
 
                     <div class="actions-bar" id="normalActionsBar" style="display:none;">
-                        <div>
-                            <button class="btn" id="likeBtn" onclick="toggleLikeCurrentVideo('like')">👍 <span id="likeCount">0</span></button>
-                            <button class="btn" id="dislikeBtn" onclick="toggleLikeCurrentVideo('dislike')">👎 <span id="dislikeCount">0</span></button>
-                            <button class="btn" onclick="shareCurrentVideo()">🔗 Paylaş</button>
-                            <button class="btn mod-danger-btn" id="ownerDeleteVideoBtn" style="display:none;" onclick="deleteVideoAsOwner(currentPlayingVideo.id)">🗑️ Videoyu Sil</button>
-                        </div>
+                        <button class="btn btn-sm" id="likeBtn" onclick="toggleLikeCurrentVideo('like')">👍 <span id="likeCount">0</span></button>
+                        <button class="btn btn-sm" id="dislikeBtn" onclick="toggleLikeCurrentVideo('dislike')">👎 <span id="dislikeCount">0</span></button>
+                        <button class="btn btn-sm" onclick="shareCurrentVideo()">🔗 Paylaş</button>
+                        <button class="btn btn-sm mod-danger-btn" id="ownerDeleteVideoBtn" style="display:none;" onclick="deleteVideoAsOwner(currentPlayingVideo.id)">🗑️ Sil</button>
                     </div>
 
                     <div class="comments-section" id="normalCommentsSection" style="display:none;">
-                        <h4 style="font-size: 14px;">Yorumlar (<span id="commentsCount">0</span>)</h4>
+                        <h4 style="font-size: 13px; font-weight: 800;">Yorumlar (<span id="commentsCount">0</span>)</h4>
                         <div class="comment-input-box">
                             <input type="text" id="commentInput" placeholder="Yorum yaz...">
-                            <button class="btn btn-primary" onclick="submitComment()">Gönder</button>
+                            <button class="btn btn-sm btn-primary" onclick="submitComment()">Gönder</button>
                         </div>
                         <div class="comment-list" id="commentsListContainer"></div>
                     </div>
                 </div>
-            </section>
 
-            <aside class="sidebar" id="videoList"></aside>
-        </div>
-
-        <!-- ABONE OLUNAN KANALLAR -->
-        <div id="subscriptionsView">
-            <h3 style="margin-bottom:10px; font-size:16px;">Abone Olduğun Kanallar</h3>
-            <div id="subsChannelsList" style="display:flex; flex-direction:column; gap:10px;"></div>
-        </div>
-
-        <!-- DİNAMİK PROFİL SAYFASI -->
-        <div id="profileView">
-            <div class="profile-header" id="profileHeaderCard">
-                <img id="profileAvatarDisplay" class="profile-avatar-large" src="" alt="Profil">
-                <div style="flex:1;">
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <h2 id="profileNameDisplay" class="profile-name-text">Kullanıcı Adı</h2>
-                        <div id="profilePageSubBtn"></div>
-                    </div>
-                    <p id="profileBioDisplay" style="font-size: 13px; color:#eee; margin-top:4px;">Biyografi yok.</p>
-                    
-                    <div class="music-player-box" id="profileMusicContainer" style="display:none;">
-                        <span style="font-size:12px; font-weight:bold; color:#fff;">🎵 Arka Plan Müziği:</span>
-                        <audio id="profileAudioPlayer" controls style="height:30px;"></audio>
-                    </div>
-
-                    <button class="btn btn-primary" id="editProfileBtn" style="margin-top: 12px; display:none;" onclick="openModal('editProfileModal')">⚙️ Profili Düzenle & Kişiselleştir</button>
-                </div>
+                <div class="section-heading">Keşfet</div>
+                <aside class="sidebar" id="videoList"></aside>
             </div>
 
-            <h3 style="font-size: 16px; margin-top: 10px;">Kanalın Videoları</h3>
-            <div class="profile-videos-grid" id="profileVideosGrid"></div>
-        </div>
-    </main>
+            <div id="subscriptionsView">
+                <div class="section-heading">Abone Olduğun Kanallar</div>
+                <div id="subsChannelsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+            </div>
 
+            <div id="profileView">
+                <div class="profile-header" id="profileHeaderCard">
+                    <img id="profileAvatarDisplay" class="profile-avatar-large" src="" alt="Profil">
+                    <div style="width:100%; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                        <h2 id="profileNameDisplay" class="profile-name-text">Kullanıcı Adı</h2>
+                        <div id="profilePageSubBtn"></div>
+                        <p id="profileBioDisplay" style="font-size: 13px; color:#eee;">Biyografi yok.</p>
+
+                        <div class="music-player-box" id="profileMusicContainer" style="display:none;">
+                            <span style="font-size:12px; font-weight:bold; color:#fff;">🎵 Arka Plan Müziği</span>
+                            <audio id="profileAudioPlayer" controls></audio>
+                        </div>
+
+                        <button class="btn btn-primary" id="editProfileBtn" style="margin-top: 8px; width:100%; max-width:300px; display:none;" onclick="openModal('editProfileModal')">⚙️ Profili Düzenle & Kişiselleştir</button>
+                    </div>
+                </div>
+
+                <div class="section-heading">Kanalın Videoları</div>
+                <div class="profile-videos-grid" id="profileVideosGrid"></div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <button class="bottom-nav-item nav-active" id="btnNormal" onclick="switchTab('normal')">
+                <span class="nav-ico">🏠</span>
+                <span>Videolar</span>
+            </button>
+            <button class="bottom-nav-item" id="btnSubs" onclick="switchTab('subscriptions')">
+                <span class="nav-ico">🔔</span>
+                <span>Aboneler</span>
+            </button>
+            <button class="bottom-nav-item" id="uploadBtn" onclick="openModal('uploadModal')" style="display:none;">
+                <span class="nav-ico">➕</span>
+                <span>Yükle</span>
+            </button>
+            <button class="bottom-nav-item mod-nav-btn" id="modPanelBtn" onclick="openModPanel()" style="display:none;">
+                <span class="nav-ico">🛡️</span>
+                <span>Mod</span>
+            </button>
+            <button class="bottom-nav-item" id="btnProfile" onclick="switchTab('profile', currentUser ? currentUser.username : null)" style="display:none;">
+                <span class="nav-ico">👤</span>
+                <span>Profilim</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- GİRİŞ MODAL -->
     <div class="modal" id="loginModal">
         <div class="modal-content glass">
             <h3>Giriş Yap</h3>
@@ -523,6 +908,7 @@
         </div>
     </div>
 
+    <!-- KAYIT MODAL -->
     <div class="modal" id="registerModal">
         <div class="modal-content glass">
             <h3>Kayıt Ol</h3>
@@ -533,16 +919,16 @@
         </div>
     </div>
 
+    <!-- VİDEO YÜKLE MODAL -->
     <div class="modal" id="uploadModal">
-        <div class="modal-content glass" style="max-width: 440px;">
+        <div class="modal-content glass">
             <h3>🎬 Video Yükle</h3>
-
             <label class="form-label">📝 Video Başlığı</label>
-            <input type="text" id="vTitle" placeholder="İzleyicilerin dikkatini çekecek bir başlık yazın" maxlength="100" oninput="updateTitleCounter()">
+            <input type="text" id="vTitle" placeholder="Dikkat çekici bir başlık yazın" maxlength="100" oninput="updateTitleCounter()">
             <span class="char-counter" id="titleCounter">0 / 100</span>
 
             <label class="form-label">📄 Açıklama</label>
-            <textarea id="vDesc" placeholder="Video hakkında kısa bilgi verin..." maxlength="500" oninput="updateDescCounter()"></textarea>
+            <textarea id="vDesc" placeholder="Video hakkında kısa bilgi..." maxlength="500" oninput="updateDescCounter()"></textarea>
             <span class="char-counter" id="descCounter">0 / 500</span>
 
             <hr class="modal-section-divider">
@@ -565,10 +951,10 @@
         </div>
     </div>
 
+    <!-- MOD PANELİ MODAL -->
     <div class="modal" id="modPanelModal">
-        <div class="modal-content glass" style="max-width: 480px;">
+        <div class="modal-content glass">
             <h3>🛡️ Mod Paneli</h3>
-
             <div class="mod-tabs">
                 <button class="mod-tab-btn active" id="modTabBtn-warn" onclick="switchModTab('warn')">⚠️ Uyarı</button>
                 <button class="mod-tab-btn" id="modTabBtn-ban" onclick="switchModTab('ban')">⛔ Ban</button>
@@ -576,77 +962,71 @@
                 <button class="mod-tab-btn" id="modTabBtn-videos" onclick="switchModTab('videos')">🗑️ Videolar</button>
             </div>
 
-            <!-- UYARI SİSTEMİ -->
             <div class="mod-tab-panel active" id="modTabPanel-warn">
                 <label class="form-label">Uyarılacak Kullanıcı Adı</label>
                 <input type="text" id="warnTargetUsername" placeholder="örn: kullanici123">
                 <label class="form-label">Uyarı Mesajı</label>
-                <textarea id="warnMessage" placeholder="Kullanıcıya gösterilecek uyarı mesajı..." maxlength="300"></textarea>
+                <textarea id="warnMessage" placeholder="Uyarı mesajı..." maxlength="300"></textarea>
                 <button class="btn btn-primary" onclick="sendWarning()">⚠️ Uyarıyı Gönder</button>
             </div>
 
-            <!-- BAN SİSTEMİ -->
             <div class="mod-tab-panel" id="modTabPanel-ban">
                 <label class="form-label">Kullanıcı Adı</label>
                 <input type="text" id="banTargetUsername" placeholder="örn: kullanici123">
                 <label class="form-label">Ban Sebebi</label>
-                <textarea id="banReason" placeholder="Banlama sebebi (kullanıcıya gösterilir)..." maxlength="300"></textarea>
-                <button class="btn mod-danger-btn" style="padding:10px; font-size:13px;" onclick="banUser()">⛔ Kullanıcıyı Banla</button>
+                <textarea id="banReason" placeholder="Banlama sebebi..." maxlength="300"></textarea>
+                <button class="btn mod-danger-btn" style="padding:12px;" onclick="banUser()">⛔ Kullanıcıyı Banla</button>
                 <button class="btn" onclick="unbanUser()">✅ Ban Kaldır</button>
             </div>
 
-            <!-- HERKES BİLGİ SİSTEMİ -->
             <div class="mod-tab-panel" id="modTabPanel-hbs">
-                <span class="upload-hint">Yayınladığın mesaj, siteye giren HERKESE bir pop-up ile gösterilir (tek seferlik).</span>
+                <span class="upload-hint">Siteye giren HERKESE tek seferlik pop-up olarak gösterilir.</span>
                 <label class="form-label">Duyuru Mesajı</label>
-                <textarea id="hbsMessage" placeholder="Tüm kullanıcılara duyurmak istediğin mesaj..." maxlength="400"></textarea>
+                <textarea id="hbsMessage" placeholder="Duyuru mesajı..." maxlength="400"></textarea>
                 <button class="btn btn-primary" onclick="publishAnnouncement()">📢 Duyuruyu Yayınla</button>
             </div>
 
-            <!-- VİDEO SİLME SİSTEMİ -->
             <div class="mod-tab-panel" id="modTabPanel-videos">
-                <span class="upload-hint">Tüm videoları buradan yönetebilirsin.</span>
-                <input type="text" id="modVideoSearchInput" placeholder="Video başlığı veya kanal ile ara..." oninput="renderModVideoList()">
-                <div id="modVideoListContainer" style="display:flex; flex-direction:column; gap:6px; max-height:280px; overflow-y:auto;"></div>
+                <input type="text" id="modVideoSearchInput" placeholder="Video veya kanal ara..." oninput="renderModVideoList()">
+                <div id="modVideoListContainer" style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;"></div>
             </div>
 
-            <button class="btn" onclick="closeModal('modPanelModal')" style="margin-top:6px;">Kapat</button>
+            <button class="btn" onclick="closeModal('modPanelModal')" style="margin-top:4px;">Kapat</button>
         </div>
     </div>
 
+    <!-- PROFİL DÜZENLE MODAL -->
     <div class="modal" id="editProfileModal">
         <div class="modal-content glass">
             <h3>Profili Düzenle & Kişiselleştir</h3>
-
             <div class="token-badge" style="align-self:flex-start; cursor:default;">🪙 <span id="editModalTokenDisplay">0</span> Jeton</div>
 
-            <label style="font-size:12px; font-weight:bold;">Profil Resmi:</label>
+            <label class="form-label">Profil Resmi:</label>
             <span class="upload-hint" id="avatarGifHint">GIF animasyonlu profil fotoğrafı sadece Premium üyelere özeldir</span>
             <input type="file" id="pAvatarInput" accept="image/*">
 
-            <label style="font-size:12px; font-weight:bold;">Arka Plan MP3 Müziği:</label>
+            <label class="form-label">Arka Plan MP3 Müziği:</label>
             <input type="file" id="pMusicInput" accept="audio/mp3,audio/wav">
 
             <div class="color-picker-group">
                 <label style="font-size:12px; font-weight:bold;">1. Renk (İsim & Dış Çizgi/Parlama):</label>
-                <input type="color" id="pPrimaryColorInput" value="#ff0055" style="width:40px; height:30px; border:none; cursor:pointer;">
+                <input type="color" id="pPrimaryColorInput" value="#ff0055" style="width:44px; height:32px; border:none; padding:0; cursor:pointer;">
             </div>
 
             <div class="color-picker-group">
                 <label style="font-size:12px; font-weight:bold;">2. Renk (Sayfa Arka Planı):</label>
-                <input type="color" id="pBgColorInput" value="#0b2545" style="width:40px; height:30px; border:none; cursor:pointer;">
+                <input type="color" id="pBgColorInput" value="#0b2545" style="width:44px; height:32px; border:none; padding:0; cursor:pointer;">
             </div>
 
             <label class="form-label">🖼️ Kart Arka Plan Fotoğrafı (isteğe bağlı)</label>
-            <span class="upload-hint">Fotoğraf eklersen kart üzerindeki renk yerine bu fotoğraf gösterilir</span>
             <input type="file" id="pBannerInput" accept="image/*" onchange="handleBannerFileChange(event)">
             <img id="pBannerPreview" class="thumb-preview-box" alt="Kart önizleme">
-            <button class="btn" id="removeBannerBtn" style="display:none; font-size:12px;" onclick="removeBanner()">🗑️ Fotoğrafı Kaldır, Rengi Kullan</button>
+            <button class="btn btn-sm" id="removeBannerBtn" style="display:none;" onclick="removeBanner()">🗑️ Fotoğrafı Kaldır, Rengi Kullan</button>
 
             <label class="form-label">◻️ Arayüz Köşe Stili</label>
-            <select id="pCornerStyleInput" style="padding:10px; border-radius:10px; border:1px solid var(--glass-border); background:var(--input-bg); color:var(--text-color);">
-                <option value="oval">⬭ Oval (Yuvarlak Hatlar)</option>
-                <option value="sharp">⬛ Keskin Hatlar</option>
+            <select id="pCornerStyleInput">
+                <option value="oval">⬭ Tam Oval (Yuvarlak Hatlar)</option>
+                <option value="sharp">▢ Yumuşak Köşe</option>
             </select>
 
             <textarea id="pBioInput" placeholder="Biyografi / Hakkında"></textarea>
@@ -698,10 +1078,7 @@
         });
 
         const OWNER_USERNAME = "xir-4x";
-
-        function isOwnerUser(username) {
-            return !!(username && username.toLowerCase() === OWNER_USERNAME);
-        }
+        function isOwnerUser(username) { return !!(username && username.toLowerCase() === OWNER_USERNAME); }
 
         const VERIFIED_CHECK_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-3px; margin-left:3px;"><path fill="#1d9bf0" d="M12 0l2.4 2.1 3.1-.9 1.3 3 3 1.3-.9 3.1L23 12l-2.1 2.4.9 3.1-3 1.3-1.3 3-3.1-.9L12 23l-2.4-2.1-3.1.9-1.3-3-3-1.3.9-3.1L1 12l2.1-2.4-.9-3.1 3-1.3 1.3-3 3.1.9L12 0z"/><path fill="#fff" d="M10.1 15.8L6.6 12.3l1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z"/></svg>`;
 
@@ -714,9 +1091,7 @@
             return (user && user.is_premium) ? `<span class="premium-badge">💎 PREMIUM</span>` : '';
         }
 
-        function cleanFileName(str) {
-            return str.replace(/[^a-zA-Z0-9.\-_]/g, '_');
-        }
+        function cleanFileName(str) { return str.replace(/[^a-zA-Z0-9.\-_]/g, '_'); }
 
         function adjustColorBrightness(hex, percent) {
             let num = parseInt(hex.replace("#",""), 16),
@@ -730,14 +1105,11 @@
         async function fetchCloudData() {
             const { data: vData } = await supabaseClient.from('videos').select('*').order('id', { ascending: false });
             loadedVideos = vData || [];
-            
             const { data: uData } = await supabaseClient.from('users').select('*');
             loadedUsers = uData || [];
-
             renderVideos(loadedVideos);
         }
 
-        // ======================= ÖZGÜN SİTE POP-UP SİSTEMİ =======================
         function showSitePopup({ icon = 'ℹ️', title = 'Bilgi', message = '', accent = null, onClose = null }) {
             const overlay = document.createElement('div');
             overlay.className = 'site-popup-overlay';
@@ -751,15 +1123,11 @@
             `;
             overlay.querySelector('.site-popup-message').innerText = message;
             document.body.appendChild(overlay);
-            const close = () => {
-                overlay.remove();
-                if (onClose) onClose();
-            };
+            const close = () => { overlay.remove(); if (onClose) onClose(); };
             overlay.querySelector('.site-popup-close-btn').onclick = close;
             overlay.onclick = (e) => { if (e.target === overlay) close(); };
         }
 
-        // ======================= MOD PANELİ - AÇMA / SEKME =======================
         function openModPanel() {
             if (!currentUser || !isOwnerUser(currentUser.username)) return;
             openModal('modPanelModal');
@@ -773,55 +1141,38 @@
             });
         }
 
-        // ======================= 1. UYARI SİSTEMİ =======================
         async function sendWarning() {
             const target = document.getElementById('warnTargetUsername').value.trim();
             const message = document.getElementById('warnMessage').value.trim();
             if (!target || !message) return showSitePopup({ icon: '⚠️', title: 'Eksik Bilgi', message: 'Kullanıcı adı ve mesaj boş bırakılamaz.' });
-
             const { data: userCheck } = await supabaseClient.from('users').select('username').ilike('username', target);
-            if (!userCheck || userCheck.length === 0) {
-                return showSitePopup({ icon: '❌', title: 'Kullanıcı Bulunamadı', message: `"${target}" adında bir kullanıcı yok.` });
-            }
-
+            if (!userCheck || userCheck.length === 0) return showSitePopup({ icon: '❌', title: 'Kullanıcı Bulunamadı', message: `"${target}" adında bir kullanıcı yok.` });
             const { error } = await supabaseClient.from('warnings').insert([{ target_username: target, message, seen: false }]);
             if (error) return showSitePopup({ icon: '❌', title: 'Hata', message: error.message });
-
             document.getElementById('warnTargetUsername').value = '';
             document.getElementById('warnMessage').value = '';
-            showSitePopup({ icon: '✅', title: 'Uyarı Gönderildi', message: `${target} adlı kullanıcı siteye girdiğinde bu uyarıyı pop-up olarak görecek.`, accent: '#ff0055' });
+            showSitePopup({ icon: '✅', title: 'Uyarı Gönderildi', message: `${target} adlı kullanıcı bu uyarıyı pop-up olarak görecek.`, accent: '#ff0055' });
         }
 
         async function checkPendingWarnings() {
             if (!currentUser) return;
-            const { data } = await supabaseClient.from('warnings')
-                .select('*')
-                .ilike('target_username', currentUser.username)
-                .eq('seen', false);
-
+            const { data } = await supabaseClient.from('warnings').select('*').ilike('target_username', currentUser.username).eq('seen', false);
             if (!data || data.length === 0) return;
-
             for (const w of data) {
                 showSitePopup({ icon: '⚠️', title: 'Sahipten Uyarı', message: w.message, accent: '#ff0055' });
                 await supabaseClient.from('warnings').update({ seen: true }).eq('id', w.id);
             }
         }
 
-        // ======================= 2. BAN SİSTEMİ =======================
         async function banUser() {
             const target = document.getElementById('banTargetUsername').value.trim();
             const reason = document.getElementById('banReason').value.trim() || 'Sebep belirtilmedi.';
             if (!target) return showSitePopup({ icon: '⚠️', title: 'Eksik Bilgi', message: 'Kullanıcı adı girmelisin.' });
             if (isOwnerUser(target)) return showSitePopup({ icon: '❌', title: 'İzin Yok', message: 'Sahip kendini banlayamaz.' });
-
             const { data: userCheck } = await supabaseClient.from('users').select('username').ilike('username', target);
-            if (!userCheck || userCheck.length === 0) {
-                return showSitePopup({ icon: '❌', title: 'Kullanıcı Bulunamadı', message: `"${target}" adında bir kullanıcı yok.` });
-            }
-
+            if (!userCheck || userCheck.length === 0) return showSitePopup({ icon: '❌', title: 'Kullanıcı Bulunamadı', message: `"${target}" adında bir kullanıcı yok.` });
             const { error } = await supabaseClient.from('users').update({ banned: true, ban_reason: reason }).ilike('username', target);
             if (error) return showSitePopup({ icon: '❌', title: 'Hata', message: error.message });
-
             document.getElementById('banTargetUsername').value = '';
             document.getElementById('banReason').value = '';
             showSitePopup({ icon: '⛔', title: 'Kullanıcı Banlandı', message: `${target} artık siteye giriş yapamayacak.`, accent: '#d90429' });
@@ -830,10 +1181,8 @@
         async function unbanUser() {
             const target = document.getElementById('banTargetUsername').value.trim();
             if (!target) return showSitePopup({ icon: '⚠️', title: 'Eksik Bilgi', message: 'Kullanıcı adı girmelisin.' });
-
             const { error } = await supabaseClient.from('users').update({ banned: false, ban_reason: null }).ilike('username', target);
             if (error) return showSitePopup({ icon: '❌', title: 'Hata', message: error.message });
-
             document.getElementById('banTargetUsername').value = '';
             document.getElementById('banReason').value = '';
             showSitePopup({ icon: '✅', title: 'Ban Kaldırıldı', message: `${target} artık tekrar giriş yapabilir.`, accent: '#56ab2f' });
@@ -843,7 +1192,6 @@
             if (!currentUser) return;
             const { data } = await supabaseClient.from('users').select('*').ilike('username', currentUser.username);
             const freshUser = data && data.length > 0 ? data[0] : null;
-
             if (!freshUser || freshUser.banned) {
                 const reason = freshUser ? (freshUser.ban_reason || 'Sebep belirtilmedi.') : 'Hesap bulunamadı.';
                 currentUser = null;
@@ -857,14 +1205,11 @@
             }
         }
 
-        // ======================= 3. HERKES BİLGİ SİSTEMİ (HBS) =======================
         async function publishAnnouncement() {
             const message = document.getElementById('hbsMessage').value.trim();
             if (!message) return showSitePopup({ icon: '⚠️', title: 'Eksik Bilgi', message: 'Duyuru mesajı boş olamaz.' });
-
             const { error } = await supabaseClient.from('announcements').insert([{ message }]);
             if (error) return showSitePopup({ icon: '❌', title: 'Hata', message: error.message });
-
             document.getElementById('hbsMessage').value = '';
             showSitePopup({ icon: '✅', title: 'Duyuru Yayınlandı', message: 'Siteye giren herkes bu duyuruyu pop-up olarak görecek.', accent: '#1d9bf0' });
         }
@@ -872,30 +1217,21 @@
         async function checkForAnnouncement() {
             const { data } = await supabaseClient.from('announcements').select('*').order('id', { ascending: false }).limit(1);
             if (!data || data.length === 0) return;
-
             const latest = data[0];
-            const lastSeenId = localStorage.getItem('oldtube_last_announcement_id');
-            if (String(latest.id) === String(lastSeenId)) return;
-
+            if (String(latest.id) === String(localStorage.getItem('oldtube_last_announcement_id'))) return;
             localStorage.setItem('oldtube_last_announcement_id', latest.id);
             showSitePopup({ icon: '📢', title: 'Duyuru', message: latest.message, accent: '#1d9bf0' });
         }
 
-        // ======================= 4. VİDEO SİLME SİSTEMİ =======================
         function renderModVideoList() {
             const container = document.getElementById('modVideoListContainer');
             if (!container) return;
             const query = (document.getElementById('modVideoSearchInput').value || '').toLowerCase().trim();
-
-            const filtered = loadedVideos.filter(v =>
-                v.title.toLowerCase().includes(query) || (v.author || '').toLowerCase().includes(query)
-            );
-
+            const filtered = loadedVideos.filter(v => v.title.toLowerCase().includes(query) || (v.author || '').toLowerCase().includes(query));
             if (filtered.length === 0) {
                 container.innerHTML = '<p style="font-size:12px; opacity:0.7; padding:8px;">Video bulunamadı.</p>';
                 return;
             }
-
             container.innerHTML = filtered.map(v => `
                 <div class="mod-video-row">
                     <span>🎬 ${v.title} — <b>${v.author}</b></span>
@@ -907,14 +1243,11 @@
         async function deleteVideoAsOwner(videoId) {
             if (!currentUser || !isOwnerUser(currentUser.username)) return;
             if (!confirm('Bu videoyu kalıcı olarak silmek istediğine emin misin?')) return;
-
             const { error } = await supabaseClient.from('videos').delete().eq('id', videoId);
             if (error) return showSitePopup({ icon: '❌', title: 'Hata', message: error.message });
-
             showSitePopup({ icon: '🗑️', title: 'Video Silindi', message: 'Video kalıcı olarak kaldırıldı.', accent: '#d90429' });
             await fetchCloudData();
             renderModVideoList();
-
             if (currentPlayingVideo && currentPlayingVideo.id === videoId) {
                 currentPlayingVideo = null;
                 document.getElementById('normalActionsBar').style.display = 'none';
@@ -925,32 +1258,24 @@
             }
         }
 
-        // 🔎 KANAL ARAMA SİSTEMİ (Sadece Kullanıcılar)
         function handleChannelSearch() {
             const query = document.getElementById('searchInput').value.toLowerCase().trim();
             const dropdown = document.getElementById('searchResultsDropdown');
-
-            if (!query) {
-                dropdown.style.display = 'none';
-                return;
-            }
-
+            if (!query) { dropdown.style.display = 'none'; return; }
             const matchingUsers = loadedUsers.filter(u => u.username.toLowerCase().includes(query));
-
             if (matchingUsers.length === 0) {
-                dropdown.innerHTML = '<div style="padding:8px; font-size:12px; opacity:0.7;">Kanal bulunamadı.</div>';
+                dropdown.innerHTML = '<div style="padding:10px; font-size:12px; opacity:0.7;">Kanal bulunamadı.</div>';
             } else {
                 dropdown.innerHTML = matchingUsers.map(u => `
                     <div class="search-result-item" onclick="viewUserProfile('${u.username}')">
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <img src="${u.avatar || DEFAULT_AVATAR}" style="width:24px; height:24px; border-radius:50%; object-fit:cover;">
+                            <img src="${u.avatar || DEFAULT_AVATAR}" style="width:28px; height:28px; border-radius:50%; object-fit:cover;">
                             <span>${u.username} ${checkOwnerBadge(u.username)}</span>
                         </div>
-                        <span style="font-size:11px; opacity:0.6;">Kanalı Gör ➔</span>
+                        <span style="font-size:11px; opacity:0.6;">Gör ➔</span>
                     </div>
                 `).join('');
             }
-
             dropdown.style.display = 'flex';
         }
 
@@ -962,64 +1287,31 @@
 
         async function toggleSubscribe(channelAuthor) {
             if (!currentUser) return alert("Abone olmak için giriş yapmalısınız!");
-            if (currentUser.username.toLowerCase() === channelAuthor.toLowerCase()) {
-                return alert("Kendi kanalınıza abone olamazsınız!");
-            }
-
+            if (currentUser.username.toLowerCase() === channelAuthor.toLowerCase()) return alert("Kendi kanalınıza abone olamazsınız!");
             let subs = currentUser.subscriptions || [];
-            const isSubbed = subs.includes(channelAuthor);
-
-            if (isSubbed) {
-                subs = subs.filter(u => u !== channelAuthor);
-            } else {
-                subs.push(channelAuthor);
-            }
-
+            subs = subs.includes(channelAuthor) ? subs.filter(u => u !== channelAuthor) : [...subs, channelAuthor];
             currentUser.subscriptions = subs;
             localStorage.setItem('oldtube_user', JSON.stringify(currentUser));
-
             renderSubButton(channelAuthor);
             renderProfileSubButton(channelAuthor);
-
             await supabaseClient.from('users').update({ subscriptions: subs }).eq('id', currentUser.id);
-
-            if (document.getElementById('subscriptionsView').style.display === 'flex') {
-                renderSubscriptionsTab();
-            }
+            if (document.getElementById('subscriptionsView').style.display === 'flex') renderSubscriptionsTab();
         }
 
         function renderSubButton(channelAuthor) {
             const container = document.getElementById('subButtonContainer');
             if (!container) return;
-
-            if (!currentUser || currentUser.username.toLowerCase() === channelAuthor.toLowerCase()) {
-                container.innerHTML = '';
-                return;
-            }
-
+            if (!currentUser || currentUser.username.toLowerCase() === channelAuthor.toLowerCase()) { container.innerHTML = ''; return; }
             const isSubbed = (currentUser.subscriptions || []).includes(channelAuthor);
-            container.innerHTML = `
-                <button class="sub-btn ${isSubbed ? 'subscribed' : 'not-subscribed'}" onclick="toggleSubscribe('${channelAuthor}')">
-                    ${isSubbed ? '✓ Abonesin' : '🔔 Abone Ol'}
-                </button>
-            `;
+            container.innerHTML = `<button class="sub-btn ${isSubbed ? 'subscribed' : 'not-subscribed'}" onclick="toggleSubscribe('${channelAuthor}')">${isSubbed ? '✓ Abonesin' : '🔔 Abone Ol'}</button>`;
         }
 
         function renderProfileSubButton(channelAuthor) {
             const container = document.getElementById('profilePageSubBtn');
             if (!container) return;
-
-            if (!currentUser || currentUser.username.toLowerCase() === channelAuthor.toLowerCase()) {
-                container.innerHTML = '';
-                return;
-            }
-
+            if (!currentUser || currentUser.username.toLowerCase() === channelAuthor.toLowerCase()) { container.innerHTML = ''; return; }
             const isSubbed = (currentUser.subscriptions || []).includes(channelAuthor);
-            container.innerHTML = `
-                <button class="sub-btn ${isSubbed ? 'subscribed' : 'not-subscribed'}" onclick="toggleSubscribe('${channelAuthor}')">
-                    ${isSubbed ? '✓ Abonesin' : '🔔 Abone Ol'}
-                </button>
-            `;
+            container.innerHTML = `<button class="sub-btn ${isSubbed ? 'subscribed' : 'not-subscribed'}" onclick="toggleSubscribe('${channelAuthor}')">${isSubbed ? '✓ Abonesin' : '🔔 Abone Ol'}</button>`;
         }
 
         function handleBannerFileChange(event) {
@@ -1029,10 +1321,7 @@
             bannerMarkedForRemoval = false;
             document.getElementById('removeBannerBtn').style.display = 'inline-flex';
             const reader = new FileReader();
-            reader.onload = (e) => {
-                preview.src = e.target.result;
-                preview.classList.add('active');
-            };
+            reader.onload = (e) => { preview.src = e.target.result; preview.classList.add('active'); };
             reader.readAsDataURL(file);
         }
 
@@ -1047,10 +1336,8 @@
 
         async function saveProfile() {
             if (!currentUser) return alert("Giriş yapmalısınız!");
-
             const btn = document.getElementById('saveProfileBtn');
             btn.disabled = true; btn.innerText = "Kaydediliyor...";
-
             try {
                 const avatarInput = document.getElementById('pAvatarInput');
                 const musicInput = document.getElementById('pMusicInput');
@@ -1091,10 +1378,10 @@
                 }
 
                 const { data, error } = await supabaseClient.from('users')
-                    .update({ 
+                    .update({
                         avatar: avatarUrl,
-                        bio: bio, 
-                        bg_music: musicUrl, 
+                        bio: bio,
+                        bg_music: musicUrl,
                         profile_color: primaryColor,
                         profile_bg_color: bgColor,
                         profile_banner: bannerUrl,
@@ -1104,13 +1391,11 @@
                     .select();
 
                 if (error) throw error;
-
                 currentUser = data[0];
                 localStorage.setItem('oldtube_user', JSON.stringify(currentUser));
                 localStorage.setItem('oldtube_corner_style', cornerStyle);
                 bannerMarkedForRemoval = false;
                 applyCornerStyle(cornerStyle);
-
                 alert("Profiliniz Güncellendi!");
                 updateUserUI();
                 renderProfile(currentUser.username);
@@ -1122,25 +1407,17 @@
             }
         }
 
-        // PROFİL SİSTEMİ (Başka Kullanıcıların Profillerini Görünür Yapar)
         async function renderProfile(usernameTarget) {
             const username = usernameTarget || (currentUser ? currentUser.username : null);
             if (!username) return;
-
             const { data } = await supabaseClient.from('users').select('*').ilike('username', username);
             viewedProfileUser = (data && data.length > 0) ? data[0] : null;
-
-            if (!viewedProfileUser) {
-                alert("Kullanıcı bulunamadı!");
-                switchTab('normal');
-                return;
-            }
+            if (!viewedProfileUser) { alert("Kullanıcı bulunamadı!"); switchTab('normal'); return; }
 
             document.getElementById('profileNameDisplay').innerHTML = viewedProfileUser.username + checkOwnerBadge(viewedProfileUser.username) + premiumBadgeHtml(viewedProfileUser);
             document.getElementById('profileBioDisplay').innerText = viewedProfileUser.bio || "Henüz biyografi eklenmedi.";
             document.getElementById('profileAvatarDisplay').src = viewedProfileUser.avatar || DEFAULT_AVATAR;
 
-            // Renk Özelleştirmelerini Aç/Uygula
             const primaryColor = viewedProfileUser.profile_color || '#ff0055';
             const pageBgColor = viewedProfileUser.profile_bg_color || '#0b2545';
             const cardDarkerBg = adjustColorBrightness(pageBgColor, -30);
@@ -1149,20 +1426,15 @@
             document.documentElement.style.setProperty('--profile-page-bg', pageBgColor);
             document.documentElement.style.setProperty('--profile-card-darker-bg', cardDarkerBg);
 
-            // Kart Arka Planı: Fotoğraf varsa fotoğraf, yoksa renk
             const headerCard = document.getElementById('profileHeaderCard');
             if (viewedProfileUser.profile_banner) {
-                headerCard.style.setProperty('background',
-                    `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('${viewedProfileUser.profile_banner}') center / cover no-repeat`,
-                    'important');
+                headerCard.style.setProperty('background', `linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('${viewedProfileUser.profile_banner}') center / cover no-repeat`, 'important');
             } else {
                 headerCard.style.removeProperty('background');
             }
 
-            // Müzik Çalar
             const musicContainer = document.getElementById('profileMusicContainer');
             const audioPlayer = document.getElementById('profileAudioPlayer');
-
             if (viewedProfileUser.bg_music) {
                 musicContainer.style.display = 'flex';
                 audioPlayer.src = viewedProfileUser.bg_music;
@@ -1171,9 +1443,8 @@
                 audioPlayer.src = '';
             }
 
-            // Profili Düzenle Butonu Sadece Kendi Profilimizde Görünsün
             const isMyOwn = currentUser && currentUser.username.toLowerCase() === viewedProfileUser.username.toLowerCase();
-            document.getElementById('editProfileBtn').style.display = isMyOwn ? 'inline-block' : 'none';
+            document.getElementById('editProfileBtn').style.display = isMyOwn ? 'inline-flex' : 'none';
 
             if (isMyOwn) {
                 document.getElementById('pPrimaryColorInput').value = primaryColor;
@@ -1184,11 +1455,9 @@
 
                 const buyBtn = document.getElementById('buyPremiumBtn');
                 if (currentUser.is_premium) {
-                    buyBtn.disabled = true;
-                    buyBtn.innerText = '💎 Zaten Premium Üyesin';
+                    buyBtn.disabled = true; buyBtn.innerText = '💎 Zaten Premium Üyesin';
                 } else {
-                    buyBtn.disabled = false;
-                    buyBtn.innerText = '💎 Premium Al (75 Jeton)';
+                    buyBtn.disabled = false; buyBtn.innerText = '💎 Premium Al (75 Jeton)';
                 }
 
                 bannerMarkedForRemoval = false;
@@ -1207,21 +1476,17 @@
                 renderProfileSubButton(viewedProfileUser.username);
             }
 
-            // KULLANICININ YÜKLEDİĞİ VİDEOLARI LİSTELE
             renderUserVideos(viewedProfileUser.username);
         }
 
         function renderUserVideos(username) {
             const grid = document.getElementById('profileVideosGrid');
             grid.innerHTML = '';
-
             const userVids = loadedVideos.filter(v => v.author.toLowerCase() === username.toLowerCase());
-
             if (userVids.length === 0) {
-                grid.innerHTML = '<p style="opacity:0.7; grid-column:1/-1;">Bu kanal henüz hiç video yüklememiş.</p>';
+                grid.innerHTML = '<p style="opacity:0.7; font-size:13px;">Bu kanal henüz hiç video yüklememiş.</p>';
                 return;
             }
-
             userVids.forEach(v => {
                 const card = document.createElement('div');
                 card.className = 'video-card';
@@ -1230,80 +1495,59 @@
                     <img src="${v.thumb || 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=300'}" alt="${v.title}">
                     <div class="video-card-info">
                         <h4>${v.title}</h4>
-                        <span style="font-size:11px; opacity:0.8;">Yükleyen: ${v.author}</span>
+                        <span style="font-size:11px; opacity:0.8;">${v.author}</span>
                     </div>
                 `;
                 grid.appendChild(card);
             });
         }
 
-        function updateTitleCounter() {
-            const val = document.getElementById('vTitle').value;
-            document.getElementById('titleCounter').innerText = `${val.length} / 100`;
-        }
-
-        function updateDescCounter() {
-            const val = document.getElementById('vDesc').value;
-            document.getElementById('descCounter').innerText = `${val.length} / 500`;
-        }
-
+        function updateTitleCounter() { document.getElementById('titleCounter').innerText = `${document.getElementById('vTitle').value.length} / 100`; }
+        function updateDescCounter() { document.getElementById('descCounter').innerText = `${document.getElementById('vDesc').value.length} / 500`; }
         function formatFileSize(bytes) {
             if (bytes < 1024) return bytes + " B";
             if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
             return (bytes / (1024 * 1024)).toFixed(1) + " MB";
         }
-
         function handleVideoFileChange(event) {
             const infoBox = document.getElementById('vFileInfo');
-            const infoText = document.getElementById('vFileInfoText');
             const file = event.target.files[0];
             if (!file) { infoBox.classList.remove('active'); return; }
-            infoText.innerText = `${file.name} — ${formatFileSize(file.size)}`;
+            document.getElementById('vFileInfoText').innerText = `${file.name} — ${formatFileSize(file.size)}`;
             infoBox.classList.add('active');
         }
-
         function handleThumbFileChange(event) {
             const preview = document.getElementById('vThumbPreview');
             const file = event.target.files[0];
             if (!file) { preview.classList.remove('active'); preview.src = ''; return; }
             const reader = new FileReader();
-            reader.onload = (e) => {
-                preview.src = e.target.result;
-                preview.classList.add('active');
-            };
+            reader.onload = (e) => { preview.src = e.target.result; preview.classList.add('active'); };
             reader.readAsDataURL(file);
         }
-
         function resetUploadForm() {
             document.getElementById('vTitle').value = '';
             document.getElementById('vDesc').value = '';
             document.getElementById('vFileInput').value = '';
             document.getElementById('vThumbInput').value = '';
             document.getElementById('vFileInfo').classList.remove('active');
-            const preview = document.getElementById('vThumbPreview');
-            preview.classList.remove('active');
-            preview.src = '';
-            updateTitleCounter();
-            updateDescCounter();
+            document.getElementById('vThumbPreview').classList.remove('active');
+            document.getElementById('vThumbPreview').src = '';
+            updateTitleCounter(); updateDescCounter();
         }
 
         async function addVideo() {
             if (!currentUser) return alert("Video yüklemek için önce giriş yapmalısınız!");
-
             const title = document.getElementById('vTitle').value.trim();
             const fileInput = document.getElementById('vFileInput');
             const thumbInput = document.getElementById('vThumbInput');
             const desc = document.getElementById('vDesc').value.trim();
-
             if (!title || fileInput.files.length === 0) return alert("Başlık ve Video seçilmelidir!");
 
             const submitBtn = document.getElementById('uploadSubmitBtn');
             submitBtn.disabled = true; submitBtn.innerText = "Yükleniyor...";
-
             try {
                 const videoFile = fileInput.files[0];
                 const videoFileName = `video_${Date.now()}_${cleanFileName(videoFile.name)}`;
-
                 await supabaseClient.storage.from('videos').upload(videoFileName, videoFile);
                 const videoUrl = `${SUPABASE_URL}/storage/v1/object/public/videos/${videoFileName}`;
 
@@ -1315,10 +1559,7 @@
                     thumbUrl = `${SUPABASE_URL}/storage/v1/object/public/videos/${thumbFileName}`;
                 }
 
-                await supabaseClient.from('videos').insert([{
-                    title, url: videoUrl, thumb: thumbUrl, type: 'normal', description: desc, author: currentUser.username
-                }]);
-
+                await supabaseClient.from('videos').insert([{ title, url: videoUrl, thumb: thumbUrl, type: 'normal', description: desc, author: currentUser.username }]);
                 alert("Tebrikler! Videonuz yüklendi.");
                 closeModal('uploadModal');
                 resetUploadForm();
@@ -1326,25 +1567,23 @@
             } catch (err) {
                 alert("HATA: " + err.message);
             } finally {
-                submitBtn.disabled = false; submitBtn.innerText = "Yükle ve Paylaş";
+                submitBtn.disabled = false; submitBtn.innerText = "🚀 Yükle ve Paylaş";
             }
         }
 
         function playVideo(video) {
             currentPlayingVideo = video;
             const holder = document.getElementById('playerHolder');
-            holder.innerHTML = `<video src="${video.url}" controls autoplay></video>`;
-
+            holder.innerHTML = `<video src="${video.url}" controls autoplay playsinline></video>`;
             document.getElementById('videoTitle').innerText = video.title;
             document.getElementById('videoAuthor').innerHTML = `Yükleyen: <span class="clickable-user" onclick="switchTab('profile', '${video.author}')">${video.author}</span> ${checkOwnerBadge(video.author)}`;
             document.getElementById('videoDescription').innerText = video.description || '';
-
             renderSubButton(video.author);
-
             document.getElementById('normalActionsBar').style.display = 'flex';
             document.getElementById('normalCommentsSection').style.display = 'flex';
             document.getElementById('ownerDeleteVideoBtn').style.display = (currentUser && isOwnerUser(currentUser.username)) ? 'inline-flex' : 'none';
             renderInteractionUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
 
             const videoEl = holder.querySelector('video');
             if (videoEl && currentUser) {
@@ -1354,72 +1593,45 @@
             }
         }
 
-        // ======================= JETON KAZANMA SİSTEMİ =======================
         let tokenEarnIntervalId = null;
-
         function startTokenTimer() {
             if (tokenEarnIntervalId || !currentUser) return;
             const isPremiumUser = !!currentUser.is_premium;
-            const tickMs = isPremiumUser ? 30000 : 60000;
-            const amountPerTick = isPremiumUser ? 1 : 2;
-
             tokenEarnIntervalId = setInterval(async () => {
                 if (!currentUser) return;
-                currentUser.tokens = (currentUser.tokens || 0) + amountPerTick;
+                currentUser.tokens = (currentUser.tokens || 0) + (isPremiumUser ? 1 : 2);
                 localStorage.setItem('oldtube_user', JSON.stringify(currentUser));
                 document.getElementById('tokenDisplay').innerText = currentUser.tokens;
                 const editDisplay = document.getElementById('editModalTokenDisplay');
                 if (editDisplay) editDisplay.innerText = currentUser.tokens;
                 await supabaseClient.from('users').update({ tokens: currentUser.tokens }).eq('id', currentUser.id);
-            }, tickMs);
+            }, isPremiumUser ? 30000 : 60000);
         }
-
         function stopTokenTimer() {
-            if (tokenEarnIntervalId) {
-                clearInterval(tokenEarnIntervalId);
-                tokenEarnIntervalId = null;
-            }
+            if (tokenEarnIntervalId) { clearInterval(tokenEarnIntervalId); tokenEarnIntervalId = null; }
         }
 
-        // ======================= PREMIUM SATIN ALMA =======================
         async function buyPremium() {
-            if (!currentUser) return;
-            if (currentUser.is_premium) return;
-
+            if (!currentUser || currentUser.is_premium) return;
             if ((currentUser.tokens || 0) < 75) {
-                return showSitePopup({ icon: '🪙', title: 'Yetersiz Jeton', message: `Premium için 75 jeton gerekiyor. Şu an ${currentUser.tokens || 0} jetonun var. Video izleyerek jeton kazanabilirsin!`, accent: '#ff9f1c' });
+                return showSitePopup({ icon: '🪙', title: 'Yetersiz Jeton', message: `Premium için 75 jeton gerekiyor. Şu an ${currentUser.tokens || 0} jetonun var.`, accent: '#ff9f1c' });
             }
-
-            const newTokens = currentUser.tokens - 75;
-            const { data, error } = await supabaseClient.from('users')
-                .update({ tokens: newTokens, is_premium: true })
-                .eq('id', currentUser.id)
-                .select();
-
+            const { data, error } = await supabaseClient.from('users').update({ tokens: currentUser.tokens - 75, is_premium: true }).eq('id', currentUser.id).select();
             if (error) return showSitePopup({ icon: '❌', title: 'Hata', message: error.message });
-
             currentUser = data[0];
             localStorage.setItem('oldtube_user', JSON.stringify(currentUser));
             updateUserUI();
-
             document.getElementById('editModalTokenDisplay').innerText = currentUser.tokens;
             const buyBtn = document.getElementById('buyPremiumBtn');
-            buyBtn.disabled = true;
-            buyBtn.innerText = '💎 Zaten Premium Üyesin';
-
-            showSitePopup({ icon: '💎', title: 'OldTube Premium\'a Hoş Geldin!', message: 'Artık 30 saniyede bir jeton kazanıyorsun, daha fazla kişiselleştirme seçeneğin ve GIF profil fotoğrafı hakkın var.', accent: '#a855f7' });
+            buyBtn.disabled = true; buyBtn.innerText = '💎 Zaten Premium Üyesin';
+            showSitePopup({ icon: '💎', title: 'OldTube Premium\'a Hoş Geldin!', message: 'Artık 30 saniyede bir jeton kazanıyorsun ve GIF profil fotoğrafı hakkın var.', accent: '#a855f7' });
         }
 
         function renderInteractionUI() {
             if (!currentPlayingVideo) return;
-            const likes = currentPlayingVideo.likes || [];
-            const dislikes = currentPlayingVideo.dislikes || [];
-            const comments = currentPlayingVideo.comments || [];
-
-            document.getElementById('likeCount').innerText = likes.length;
-            document.getElementById('dislikeCount').innerText = dislikes.length;
-            document.getElementById('commentsCount').innerText = comments.length;
-
+            document.getElementById('likeCount').innerText = (currentPlayingVideo.likes || []).length;
+            document.getElementById('dislikeCount').innerText = (currentPlayingVideo.dislikes || []).length;
+            document.getElementById('commentsCount').innerText = (currentPlayingVideo.comments || []).length;
             renderCommentsList();
         }
 
@@ -1428,7 +1640,6 @@
             let likes = currentPlayingVideo.likes || [];
             let dislikes = currentPlayingVideo.dislikes || [];
             const user = currentUser.username;
-
             if (type === 'like') {
                 likes = likes.includes(user) ? likes.filter(u => u !== user) : [...likes, user];
                 dislikes = dislikes.filter(u => u !== user);
@@ -1436,10 +1647,8 @@
                 dislikes = dislikes.includes(user) ? dislikes.filter(u => u !== user) : [...dislikes, user];
                 likes = likes.filter(u => u !== user);
             }
-
             currentPlayingVideo.likes = likes;
             currentPlayingVideo.dislikes = dislikes;
-
             await supabaseClient.from('videos').update({ likes, dislikes }).eq('id', currentPlayingVideo.id);
             renderInteractionUI();
         }
@@ -1449,13 +1658,10 @@
             const input = document.getElementById('commentInput');
             const text = input.value.trim();
             if (!text) return;
-
             let comments = currentPlayingVideo.comments || [];
             comments.push({ author: currentUser.username, avatar: currentUser.avatar || DEFAULT_AVATAR, text });
-
             currentPlayingVideo.comments = comments;
             await supabaseClient.from('videos').update({ comments }).eq('id', currentPlayingVideo.id);
-
             input.value = '';
             renderInteractionUI();
         }
@@ -1480,12 +1686,10 @@
         function renderVideos(videoArray) {
             const listContainer = document.getElementById('videoList');
             listContainer.innerHTML = '';
-
             if (videoArray.length === 0) {
-                listContainer.innerHTML = '<p style="padding:10px; opacity:0.7;">Video bulunamadı.</p>';
+                listContainer.innerHTML = '<p style="padding:10px; opacity:0.7; font-size:13px;">Video bulunamadı.</p>';
                 return;
             }
-
             videoArray.forEach(v => {
                 const card = document.createElement('div');
                 card.className = 'video-card';
@@ -1494,45 +1698,40 @@
                     <img src="${v.thumb || 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=300'}" alt="${v.title}">
                     <div class="video-card-info">
                         <h4>${v.title}</h4>
-                        <span style="font-size:11px; opacity:0.8;">Kanal: ${v.author} ${checkOwnerBadge(v.author)}</span>
+                        <span style="font-size:11px; opacity:0.8;">${v.author} ${checkOwnerBadge(v.author)}</span>
                     </div>
                 `;
                 listContainer.appendChild(card);
             });
         }
 
-        // ABONE OLUNAN KANALLARIN LİSTESİ (Sadece Kanallar)
         function renderSubscriptionsTab() {
             const listContainer = document.getElementById('subsChannelsList');
             listContainer.innerHTML = '';
-
             if (!currentUser) {
-                listContainer.innerHTML = '<p style="padding:20px;">Aboneliklerinizi görmek için giriş yapmalısınız.</p>';
+                listContainer.innerHTML = '<p style="padding:16px; font-size:13px;">Aboneliklerinizi görmek için giriş yapmalısınız.</p>';
                 return;
             }
-
             const mySubs = currentUser.subscriptions || [];
             if (mySubs.length === 0) {
-                listContainer.innerHTML = '<p style="padding:20px;">Henüz hiçbir kanala abone olmadınız.</p>';
+                listContainer.innerHTML = '<p style="padding:16px; font-size:13px;">Henüz hiçbir kanala abone olmadınız.</p>';
                 return;
             }
-
             mySubs.forEach(authorName => {
                 const targetUser = loadedUsers.find(u => u.username.toLowerCase() === authorName.toLowerCase());
                 const avatar = targetUser ? (targetUser.avatar || DEFAULT_AVATAR) : DEFAULT_AVATAR;
-
                 const card = document.createElement('div');
                 card.className = 'channel-card';
                 card.onclick = () => switchTab('profile', authorName);
                 card.innerHTML = `
                     <div style="display:flex; align-items:center; gap:12px;">
-                        <img src="${avatar}" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+                        <img src="${avatar}" style="width:42px; height:42px; border-radius:50%; object-fit:cover;">
                         <div>
                             <span style="font-weight:bold; font-size:14px;">${authorName}</span>
                             ${checkOwnerBadge(authorName)}
                         </div>
                     </div>
-                    <button class="btn" style="font-size:11px;">Kanalı Gör ➔</button>
+                    <button class="btn btn-sm">Gör ➔</button>
                 `;
                 listContainer.appendChild(card);
             });
@@ -1541,19 +1740,12 @@
         async function register() {
             const username = document.getElementById('regUsername').value.trim();
             const password = document.getElementById('regPassword').value;
-
             if (!username || !password) return alert("Tüm alanları doldurun!");
-
             try {
                 const { data: existing } = await supabaseClient.from('users').select('*').ilike('username', username);
                 if (existing && existing.length > 0) return alert("Bu kullanıcı adı zaten alınmış!");
-
-                const { data: newUser, error } = await supabaseClient.from('users').insert([{ 
-                    username, password, avatar: DEFAULT_AVATAR, subscriptions: []
-                }]).select();
-
+                const { data: newUser, error } = await supabaseClient.from('users').insert([{ username, password, avatar: DEFAULT_AVATAR, subscriptions: [] }]).select();
                 if (error) throw error;
-
                 alert("Kayıt Başarılı! Otomatik giriş yapılıyor.");
                 currentUser = newUser[0];
                 localStorage.setItem('oldtube_user', JSON.stringify(currentUser));
@@ -1568,17 +1760,10 @@
         async function login() {
             const username = document.getElementById('loginUsername').value.trim();
             const password = document.getElementById('loginPassword').value;
-
             if (!username || !password) return alert("Kullanıcı adı ve şifre girin!");
-
             try {
-                const { data, error } = await supabaseClient.from('users')
-                    .select('*')
-                    .ilike('username', username)
-                    .eq('password', password);
-
+                const { data, error } = await supabaseClient.from('users').select('*').ilike('username', username).eq('password', password);
                 if (error) throw error;
-
                 if (data && data.length > 0) {
                     if (data[0].banned) {
                         closeModal('loginModal');
@@ -1600,9 +1785,9 @@
 
         function logout() {
             stopTokenTimer();
-            currentUser = null; 
+            currentUser = null;
             localStorage.removeItem('oldtube_user');
-            updateUserUI(); 
+            updateUserUI();
             switchTab('normal');
         }
 
@@ -1610,18 +1795,15 @@
             if (currentUser) {
                 document.getElementById('authButtons').style.display = 'none';
                 document.getElementById('userInfo').style.display = 'flex';
-                document.getElementById('uploadBtn').style.display = 'block';
-                document.getElementById('btnProfile').style.display = 'block';
-                document.getElementById('usernameDisplay').innerHTML = currentUser.username + checkOwnerBadge(currentUser.username) + premiumBadgeHtml(currentUser);
+                document.getElementById('uploadBtn').style.display = 'flex';
+                document.getElementById('btnProfile').style.display = 'flex';
                 document.getElementById('headerAvatarImg').src = currentUser.avatar || DEFAULT_AVATAR;
-                document.getElementById('modPanelBtn').style.display = isOwnerUser(currentUser.username) ? 'inline-flex' : 'none';
-
-                document.getElementById('tokenDisplayBox').style.display = 'flex';
+                document.getElementById('modPanelBtn').style.display = isOwnerUser(currentUser.username) ? 'flex' : 'none';
+                document.getElementById('tokenDisplayBox').style.display = 'inline-flex';
                 document.getElementById('tokenDisplay').innerText = currentUser.tokens ?? 0;
 
                 const gifHint = document.getElementById('avatarGifHint');
                 if (gifHint) gifHint.style.display = currentUser.is_premium ? 'none' : 'block';
-
                 applyCornerStyle(currentUser.ui_corner_style || 'oval');
             } else {
                 document.getElementById('authButtons').style.display = 'flex';
@@ -1662,6 +1844,7 @@
                 document.getElementById('btnSubs').classList.add('nav-active');
                 renderSubscriptionsTab();
             }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function shareCurrentVideo() { navigator.clipboard.writeText(window.location.href); alert("Bağlantı Kopyalandı!"); }
