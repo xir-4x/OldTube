@@ -15,22 +15,22 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
-            --bg-gradient: radial-gradient(circle at 15% 15%, #ffe5ec 0%, #ffc2d4 40%, #ff9ebb 75%, #fb6f92 100%);
-            --header-bg: rgba(255, 255, 255, 0.38);
-            --bottom-nav-bg: rgba(255, 255, 255, 0.42);
-            --card-bg: rgba(255, 255, 255, 0.36);
+            --bg-gradient: radial-gradient(circle at 15% 15%, #ffe5ec 0%, #ffc2d4 35%, #ff9ebb 70%, #fb6f92 100%);
+            --header-bg: rgba(255, 255, 255, 0.36);
+            --bottom-nav-bg: rgba(255, 255, 255, 0.44);
+            --card-bg: rgba(255, 255, 255, 0.34);
             --card-hover: rgba(255, 255, 255, 0.56);
             --text-color: #2b0a14;
             --subtext-color: #6b2438;
-            --glass-border: rgba(255, 255, 255, 0.62);
+            --glass-border: rgba(255, 255, 255, 0.65);
             --glass-highlight: inset 0 1.5px 1px rgba(255, 255, 255, 0.85), inset 0 -1px 1px rgba(255, 255, 255, 0.25);
             --glass-shadow: 0 12px 36px rgba(180, 20, 60, 0.16), var(--glass-highlight);
-            --button-bg: linear-gradient(135deg, rgba(255, 77, 109, 0.92) 0%, rgba(255, 0, 85, 0.95) 100%);
+            --button-bg: linear-gradient(135deg, rgba(255, 77, 109, 0.94) 0%, rgba(255, 0, 85, 0.96) 100%);
             --button-text: #ffffff;
-            --input-bg: rgba(255, 255, 255, 0.52);
+            --input-bg: rgba(255, 255, 255, 0.54);
             --accent: #ff0055;
 
-            /* Kişiselleştirme Değişkenleri (Korundu) */
+            /* Kişiselleştirme Değişkenleri */
             --profile-primary-color: #ff0055;
             --profile-page-bg: #0b2545;
             --profile-card-darker-bg: #051324;
@@ -38,18 +38,40 @@
 
         [data-theme="dark"] {
             --bg-gradient: radial-gradient(circle at 15% 10%, #4a1525 0%, #240b14 45%, #11060a 100%);
-            --header-bg: rgba(30, 14, 20, 0.42);
-            --bottom-nav-bg: rgba(24, 10, 16, 0.48);
+            --header-bg: rgba(30, 14, 20, 0.44);
+            --bottom-nav-bg: rgba(24, 10, 16, 0.52);
             --card-bg: rgba(255, 255, 255, 0.08);
             --card-hover: rgba(255, 255, 255, 0.16);
             --text-color: #fff0f3;
             --subtext-color: #ffb3c6;
-            --glass-border: rgba(255, 255, 255, 0.18);
-            --glass-highlight: inset 0 1px 0.5px rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
-            --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.48), var(--glass-highlight);
-            --button-bg: linear-gradient(135deg, rgba(255, 77, 109, 0.88) 0%, rgba(201, 24, 74, 0.94) 100%);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-highlight: inset 0 1px 0.5px rgba(255, 255, 255, 0.3), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+            --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), var(--glass-highlight);
+            --button-bg: linear-gradient(135deg, rgba(255, 77, 109, 0.9) 0%, rgba(201, 24, 74, 0.95) 100%);
             --button-text: #ffffff;
             --input-bg: rgba(255, 255, 255, 0.09);
+        }
+
+        /* ARKA PLAN LIQUID ANIMASYONU */
+        @keyframes bgFloat {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes glassShimmer {
+            0% { transform: translateX(-120%) skewX(-22deg); }
+            100% { transform: translateX(220%) skewX(-22deg); }
+        }
+
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(45px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
         }
 
         * {
@@ -62,17 +84,24 @@
 
         body {
             background: var(--bg-gradient);
+            background-size: 200% 200%;
+            animation: bgFloat 14s ease-in-out infinite;
             background-attachment: fixed;
             color: var(--text-color);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            transition: background 0.3s, color 0.3s;
+            transition: background 0.35s, color 0.3s;
         }
 
         body.profile-active-page {
             background: var(--profile-page-bg) !important;
+            animation: none;
+        }
+
+        body.profile-active-page .section-heading {
+            color: #ffffff;
         }
 
         /* Telefon Çerçevesi (6.3 - 6.9 inç) */
@@ -83,16 +112,30 @@
             display: flex;
             flex-direction: column;
             position: relative;
-            padding-bottom: calc(92px + env(safe-area-inset-bottom));
+            padding-bottom: calc(96px + env(safe-area-inset-bottom));
         }
 
-        /* LIQUID GLASS EFEKTİ */
+        /* LIQUID GLASS EFEKTİ + YANSIMA ANİMASYONU */
         .glass {
             background: var(--header-bg);
-            backdrop-filter: blur(28px) saturate(180%);
-            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
             border: 1px solid var(--glass-border);
             box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+            pointer-events: none;
+            animation: glassShimmer 7s ease-in-out infinite;
         }
 
         /* ROZETLER */
@@ -109,15 +152,20 @@
         .token-badge {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            background: linear-gradient(135deg, rgba(255, 215, 0, 0.9), rgba(255, 159, 28, 0.92));
+            gap: 3px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.94), rgba(255, 159, 28, 0.96));
             color: #3a0b1f;
             font-weight: 900;
-            font-size: 12px;
-            padding: 6px 12px;
-            border-radius: 999px;
+            font-size: 11px;
+            padding: 5px 9px;
+            border-radius: 999px !important;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(255, 159, 28, 0.35), inset 0 1px 0 rgba(255,255,255,0.6);
+            box-shadow: 0 4px 12px rgba(255, 159, 28, 0.35), inset 0 1px 0 rgba(255,255,255,0.65);
+            white-space: nowrap;
+            max-width: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-shrink: 0;
         }
 
         .premium-badge {
@@ -131,7 +179,7 @@
             display: inline-block;
         }
 
-        /* OVAL / KESKİN HAT SİSTEMİ (Kişiselleştirme Korundu) */
+        /* OVAL / YUMUŞAK KÖŞE SİSTEMİ */
         [data-corners="sharp"] .btn,
         [data-corners="sharp"] .modal-content,
         [data-corners="sharp"] .video-card,
@@ -160,49 +208,61 @@
         [data-corners="sharp"] input,
         [data-corners="sharp"] textarea,
         [data-corners="sharp"] select {
-            border-radius: 4px !important;
+            border-radius: 18px !important;
         }
 
-        /* ÜST HEADER (Yumuşak Liquid Glass) */
+        /* ÜST HEADER - Artık mod paneli alt barda olduğu için tema tuşu rahatça sığar */
         header {
             position: sticky;
             top: 8px;
             z-index: 100;
             margin: 8px 10px 0 10px;
-            padding: 12px 14px;
+            padding: 10px 12px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            border-radius: 28px;
+            gap: 8px;
+            border-radius: 26px !important;
+            overflow: visible;
         }
+
+        header::after { border-radius: 26px; }
 
         .header-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
+            width: 100%;
+            flex-wrap: nowrap;
         }
 
         .logo {
-            font-size: 21px;
+            font-size: 17px;
             font-weight: 900;
             background: linear-gradient(135deg, #ff4d6d, #ff0055);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             cursor: pointer;
-            letter-spacing: -0.5px;
+            letter-spacing: -0.4px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
         }
 
         .header-actions {
             display: flex;
             align-items: center;
             gap: 6px;
+            flex-shrink: 0;
+            flex-wrap: nowrap;
         }
 
         .icon-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            border-radius: 50% !important;
             border: 1px solid var(--glass-border);
             background: var(--card-bg);
             backdrop-filter: blur(18px);
@@ -212,17 +272,33 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 16px;
+            font-size: 15px;
             cursor: pointer;
+            flex-shrink: 0;
+            padding: 0;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
+        .icon-btn:active { transform: scale(0.88); }
+
         .header-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            border-radius: 50% !important;
             object-fit: cover;
             border: 2px solid var(--glass-border);
             cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .header-avatar:active { transform: scale(0.9); }
+
+        #userInfo {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
         }
 
         /* ARAMA ÇUBUĞU */
@@ -254,8 +330,8 @@
             left: 0;
             width: 100%;
             background: var(--header-bg);
-            backdrop-filter: blur(30px) saturate(180%);
-            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            backdrop-filter: blur(30px) saturate(190%);
+            -webkit-backdrop-filter: blur(30px) saturate(190%);
             border: 1px solid var(--glass-border);
             border-radius: 22px;
             max-height: 240px;
@@ -266,6 +342,7 @@
             padding: 8px;
             z-index: 150;
             box-shadow: var(--glass-shadow);
+            animation: floatIn 0.2s ease;
         }
 
         .search-result-item {
@@ -279,9 +356,7 @@
             font-size: 13px;
         }
 
-        .search-result-item:active {
-            background: var(--card-hover);
-        }
+        .search-result-item:active { background: var(--card-hover); }
 
         /* BUTONLAR */
         .btn {
@@ -300,19 +375,19 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            transition: transform 0.15s ease, opacity 0.2s;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s;
         }
 
-        .btn:active { transform: scale(0.95); }
+        .btn:active { transform: scale(0.93); }
 
         .btn-primary {
             background: var(--button-bg);
             color: var(--button-text);
             border: 1px solid rgba(255, 255, 255, 0.35);
-            box-shadow: 0 6px 18px rgba(255, 0, 85, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            box-shadow: 0 6px 18px rgba(255, 0, 85, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
         }
 
-        .btn-sm { padding: 8px 13px; font-size: 12px; }
+        .btn-sm { padding: 7px 12px; font-size: 12px; }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .sub-btn {
@@ -322,8 +397,10 @@
             font-weight: 800;
             cursor: pointer;
             border: 1px solid rgba(255,255,255,0.3);
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
+        .sub-btn:active { transform: scale(0.94); }
         .sub-btn.subscribed { background: rgba(74, 85, 104, 0.85); color: #fff; }
         .sub-btn.not-subscribed { background: var(--button-bg); color: #fff; box-shadow: 0 4px 12px rgba(255, 0, 85, 0.35); }
 
@@ -336,8 +413,15 @@
             flex: 1;
         }
 
-        #normalView { display: flex; flex-direction: column; gap: 14px; width: 100%; }
-        #subscriptionsView, #profileView { display: none; flex-direction: column; gap: 12px; width: 100%; }
+        #normalView, #subscriptionsView, #profileView {
+            flex-direction: column;
+            gap: 14px;
+            width: 100%;
+            animation: floatIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #normalView { display: flex; }
+        #subscriptionsView, #profileView { display: none; }
 
         /* VİDEO OYNATICI */
         .video-container {
@@ -446,10 +530,11 @@
             border: 1px solid var(--glass-border);
             box-shadow: var(--glass-shadow);
             align-items: center;
-            transition: transform 0.15s ease, background 0.2s;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+            animation: floatIn 0.3s ease;
         }
 
-        .video-card:active { background: var(--card-hover); transform: scale(0.98); }
+        .video-card:active { background: var(--card-hover); transform: scale(0.96); }
 
         .video-card img {
             width: 126px;
@@ -486,9 +571,12 @@
             border: 1px solid var(--glass-border);
             box-shadow: var(--glass-shadow);
             cursor: pointer;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        /* PROFİL SAYFASI (Kişiselleştirme Tam Korundu) */
+        .channel-card:active { transform: scale(0.97); }
+
+        /* PROFİL SAYFASI */
         .profile-header {
             padding: 22px 16px;
             border-radius: 30px;
@@ -528,17 +616,17 @@
         .profile-videos-grid { display: flex; flex-direction: column; gap: 10px; }
         .clickable-user { cursor: pointer; text-decoration: underline; }
 
-        /* ALT NAVİGASYON BAR (LIQUID GLASS CAPSULE) */
+        /* ALT NAVİGASYON BAR (LIQUID GLASS CAPSULE + MOD PANELİ BURADA) */
         .bottom-nav {
             position: fixed;
             bottom: max(12px, env(safe-area-inset-bottom));
             left: 50%;
             transform: translateX(-50%);
-            width: calc(100% - 24px);
-            max-width: 416px;
+            width: calc(100% - 20px);
+            max-width: 420px;
             background: var(--bottom-nav-bg);
-            backdrop-filter: blur(32px) saturate(200%);
-            -webkit-backdrop-filter: blur(32px) saturate(200%);
+            backdrop-filter: blur(34px) saturate(210%);
+            -webkit-backdrop-filter: blur(34px) saturate(210%);
             border: 1px solid var(--glass-border);
             box-shadow: var(--glass-shadow);
             border-radius: 999px;
@@ -547,6 +635,19 @@
             align-items: center;
             padding: 6px;
             z-index: 120;
+            overflow: hidden;
+        }
+
+        .bottom-nav::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            pointer-events: none;
+            animation: glassShimmer 6s ease-in-out infinite;
         }
 
         .bottom-nav-item {
@@ -558,20 +659,28 @@
             background: transparent;
             border: none;
             color: var(--subtext-color);
-            font-size: 10.5px;
+            font-size: 9.5px;
             font-weight: 700;
-            padding: 8px 4px;
+            padding: 8px 2px;
             border-radius: 999px;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s, color 0.25s;
+            position: relative;
+            z-index: 1;
+            white-space: nowrap;
         }
 
-        .bottom-nav-item .nav-ico { font-size: 19px; }
+        .bottom-nav-item:active { transform: scale(0.9); }
+        .bottom-nav-item .nav-ico { font-size: 18px; }
 
         .bottom-nav-item.nav-active {
             color: #ffffff;
             background: var(--button-bg);
             box-shadow: 0 4px 14px rgba(255, 0, 85, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+
+        .bottom-nav-item.mod-nav-btn {
+            color: #1d9bf0;
         }
 
         /* MODALLAR (LIQUID GLASS BOTTOM SHEET) */
@@ -599,11 +708,6 @@
             max-height: 88vh;
             overflow-y: auto;
             animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(45px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
         }
 
         .modal-content input, .modal-content select, .modal-content textarea {
@@ -681,6 +785,7 @@
             width: 100%;
             text-align: center;
             color: #ffe4e8;
+            animation: floatIn 0.25s ease;
         }
 
         .site-popup-icon { font-size: 40px; margin-bottom: 8px; }
@@ -753,14 +858,12 @@
                         🪙 <span id="tokenDisplay">0</span>
                     </div>
 
-                    <button class="icon-btn" id="modPanelBtn" onclick="openModPanel()" style="display:none; background:#1d9bf0; color:#fff; border-color:#1d9bf0;" title="Mod Paneli">🛡️</button>
-
-                    <div id="authButtons" style="display:flex; gap:6px;">
+                    <div id="authButtons" style="display:flex; gap:5px;">
                         <button class="btn btn-sm" onclick="openModal('loginModal')">Giriş</button>
                         <button class="btn btn-sm btn-primary" onclick="openModal('registerModal')">Kaydol</button>
                     </div>
 
-                    <div id="userInfo" style="display:none; align-items:center; gap:6px;">
+                    <div id="userInfo">
                         <img id="headerAvatarImg" class="header-avatar" src="" onclick="switchTab('profile', currentUser.username)">
                         <button class="icon-btn" onclick="logout()" title="Çıkış Yap">🚪</button>
                     </div>
@@ -818,7 +921,7 @@
                 <div id="subsChannelsList" style="display:flex; flex-direction:column; gap:10px;"></div>
             </div>
 
-            <!-- DİNAMİK PROFİL SAYFASI (Kişiselleştirme Tam Korundu) -->
+            <!-- DİNAMİK PROFİL SAYFASI -->
             <div id="profileView">
                 <div class="profile-header" id="profileHeaderCard">
                     <img id="profileAvatarDisplay" class="profile-avatar-large" src="" alt="Profil">
@@ -841,7 +944,7 @@
             </div>
         </main>
 
-        <!-- ALT NAVİGASYON BAR -->
+        <!-- ALT NAVİGASYON BAR (MOD PANELİ + YÜKLE YAN YANA) -->
         <nav class="bottom-nav">
             <button class="bottom-nav-item nav-active" id="btnNormal" onclick="switchTab('normal')">
                 <span class="nav-ico">🏠</span>
@@ -849,11 +952,15 @@
             </button>
             <button class="bottom-nav-item" id="btnSubs" onclick="switchTab('subscriptions')">
                 <span class="nav-ico">🔔</span>
-                <span>Abonelikler</span>
+                <span>Aboneler</span>
             </button>
             <button class="bottom-nav-item" id="uploadBtn" onclick="openModal('uploadModal')" style="display:none;">
                 <span class="nav-ico">➕</span>
                 <span>Yükle</span>
+            </button>
+            <button class="bottom-nav-item mod-nav-btn" id="modPanelBtn" onclick="openModPanel()" style="display:none;">
+                <span class="nav-ico">🛡️</span>
+                <span>Mod</span>
             </button>
             <button class="bottom-nav-item" id="btnProfile" onclick="switchTab('profile', currentUser ? currentUser.username : null)" style="display:none;">
                 <span class="nav-ico">👤</span>
@@ -962,7 +1069,7 @@
         </div>
     </div>
 
-    <!-- PROFİL DÜZENLE & KİŞİSELLEŞTİRME MODAL (Tamamı Korundu) -->
+    <!-- PROFİL DÜZENLE & KİŞİSELLEŞTİRME MODAL -->
     <div class="modal" id="editProfileModal">
         <div class="modal-content glass">
             <h3>Profili Düzenle & Kişiselleştir</h3>
@@ -994,8 +1101,8 @@
 
             <label class="form-label">◻️ Arayüz Köşe Stili</label>
             <select id="pCornerStyleInput">
-                <option value="oval">⬭ Oval (Yuvarlak Hatlar)</option>
-                <option value="sharp">⬛ Keskin Hatlar</option>
+                <option value="oval">⬭ Tam Oval (Yuvarlak Hatlar)</option>
+                <option value="sharp">▢ Yumuşak Köşe</option>
             </select>
 
             <textarea id="pBioInput" placeholder="Biyografi / Hakkında"></textarea>
@@ -1767,7 +1874,7 @@
                 document.getElementById('uploadBtn').style.display = 'flex';
                 document.getElementById('btnProfile').style.display = 'flex';
                 document.getElementById('headerAvatarImg').src = currentUser.avatar || DEFAULT_AVATAR;
-                document.getElementById('modPanelBtn').style.display = isOwnerUser(currentUser.username) ? 'inline-flex' : 'none';
+                document.getElementById('modPanelBtn').style.display = isOwnerUser(currentUser.username) ? 'flex' : 'none';
                 document.getElementById('tokenDisplayBox').style.display = 'inline-flex';
                 document.getElementById('tokenDisplay').innerText = currentUser.tokens ?? 0;
 
