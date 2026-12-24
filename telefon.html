@@ -857,7 +857,7 @@
             <label class="form-label">📺 Video Türü</label>
             <select id="vTypeInput">
                 <option value="normal">🏠 Normal Video</option>
-                <option value="svideo">⚡ SVideos (Dikey Kısa Video)</option>
+                <option value="svideo">⚡ SVideos (Dikey Kısa Video - Maks 60 sn)</option>
             </select>
             <label class="form-label">📝 Video Başlığı</label>
             <input type="text" id="vTitle" placeholder="Başlık" maxlength="100">
@@ -1008,12 +1008,11 @@
             const feed = document.getElementById('svideosFeed');
             if (!feed) return;
             const sList = loadedVideos.filter(v => v.type === 'svideo');
-            const displayList = sList.length ? sList : loadedVideos;
-            if (!displayList.length) {
-                feed.innerHTML = '<div style="color:#fff; text-align:center; padding:40px; opacity:0.8;">Henüz kısa video yok.</div>';
+            if (!sList.length) {
+                feed.innerHTML = '<div style="color:#fff; text-align:center; padding:40px; opacity:0.8;">Henüz kısa video (SVideo) yok.</div>';
                 return;
             }
-            feed.innerHTML = displayList.map(v => `
+            feed.innerHTML = sList.map(v => `
                 <div class="svideo-card">
                     <video src="${v.url}" controls loop playsinline onclick="this.paused ? this.play() : this.pause()"></video>
                     <div class="svideo-overlay">
@@ -1274,12 +1273,44 @@
             renderProfile(currentUser.username);
         }
 
+        function checkVideoMeta(file) {
+            return new Promise((resolve, reject) => {
+                const video = document.createElement('video');
+                video.preload = 'metadata';
+                video.onloadedmetadata = () => {
+                    URL.revokeObjectURL(video.src);
+                    resolve({
+                        duration: video.duration,
+                        width: video.videoWidth,
+                        height: video.videoHeight
+                    });
+                };
+                video.onerror = () => reject(new Error('Video okunamadı.'));
+                video.src = URL.createObjectURL(file);
+            });
+        }
+
         async function addVideo() {
             if (!currentUser) return;
             const type = document.getElementById('vTypeInput').value;
             const title = document.getElementById('vTitle').value.trim(), desc = document.getElementById('vDesc').value.trim();
             const vf = document.getElementById('vFileInput').files[0], tf = document.getElementById('vThumbInput').files[0];
             if (!title || !vf) return alert("Başlık ve video seçin.");
+
+            if (type === 'svideo') {
+                try {
+                    const meta = await checkVideoMeta(vf);
+                    if (meta.width > meta.height) {
+                        return alert("SVideos için video dikey (portre) olmalıdır! Yatay videoları 'Normal Video' olarak yükleyin.");
+                    }
+                    if (meta.duration > 60) {
+                        return alert("SVideos en fazla 60 saniye olabilir! Daha uzun videoları 'Normal Video' olarak yükleyin.");
+                    }
+                } catch (err) {
+                    return alert("Video bilgileri kontrol edilemedi.");
+                }
+            }
+
             const vName = `video_${Date.now()}_${cleanFileName(vf.name)}`;
             await supabaseClient.storage.from('videos').upload(vName, vf);
             const vUrl = `${SUPABASE_URL}/storage/v1/object/public/videos/${vName}`;
