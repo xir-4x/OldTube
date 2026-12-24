@@ -3,11 +3,11 @@
 
 <h2>OldTube</h2>
 
-It is a website for nostalgia-lovers. It's OldTube.
+It is a website for videos. It's OldTube.
 
 **WHAT IS OLDTUBE?**
 
-its a video platform (standalone) you can publish videos, watch. it isn't had ads. smooth watching experience
+its a video platform (standalone) you can publish videos, watch. it isn't have ads. smooth watching experience
 
 **NOTE**
 
