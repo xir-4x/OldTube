@@ -501,6 +501,11 @@
             transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
+        .svideo-action-btn.delete-btn {
+            background: rgba(217, 4, 41, 0.85);
+            border-color: rgba(255, 130, 150, 0.6);
+        }
+
         .svideo-action-btn:active { transform: scale(0.85); }
 
         .svideo-action-label {
@@ -751,7 +756,7 @@
                         <button class="btn btn-sm" onclick="toggleLikeCurrentVideo('like')">👍 <span id="likeCount">0</span></button>
                         <button class="btn btn-sm" onclick="toggleLikeCurrentVideo('dislike')">👎 <span id="dislikeCount">0</span></button>
                         <button class="btn btn-sm" onclick="shareCurrentVideo()">🔗 Paylaş</button>
-                        <button class="btn btn-sm mod-danger-btn" id="ownerDeleteVideoBtn" style="display:none;" onclick="deleteVideoAsOwner(currentPlayingVideo.id)">🗑️ Sil</button>
+                        <button class="btn btn-sm mod-danger-btn" id="ownerDeleteVideoBtn" style="display:none;" onclick="deleteVideoByUser(currentPlayingVideo.id)">🗑️ Sil</button>
                     </div>
 
                     <div class="comments-section" id="normalCommentsSection" style="display:none;">
@@ -945,6 +950,11 @@
         function checkOwnerBadge(u) { return isOwnerUser(u) ? '<span class="owner-badge">OWNER ✓</span>' : ''; }
         function cleanFileName(s) { return s.replace(/[^a-zA-Z0-9.\-_]/g, '_'); }
 
+        function canDeleteVideo(author) {
+            if (!currentUser) return false;
+            return isOwnerUser(currentUser.username) || (author && currentUser.username.toLowerCase() === author.toLowerCase());
+        }
+
         function adjustColorBrightness(hex, percent) {
             let num = parseInt(hex.replace("#",""), 16),
                 amt = Math.round(2.55 * percent),
@@ -1012,7 +1022,9 @@
                 feed.innerHTML = '<div style="color:#fff; text-align:center; padding:40px; opacity:0.8;">Henüz kısa video (SVideo) yok.</div>';
                 return;
             }
-            feed.innerHTML = sList.map(v => `
+            feed.innerHTML = sList.map(v => {
+                const showDeleteBtn = canDeleteVideo(v.author);
+                return `
                 <div class="svideo-card">
                     <video src="${v.url}" controls loop playsinline onclick="this.paused ? this.play() : this.pause()"></video>
                     <div class="svideo-overlay">
@@ -1030,10 +1042,15 @@
                                 <button class="svideo-action-btn" onclick="shareVideoObj(${v.id})">🔗</button>
                                 <div class="svideo-action-label">Paylaş</div>
                             </div>
+                            ${showDeleteBtn ? `
+                            <div style="text-align:center;">
+                                <button class="svideo-action-btn delete-btn" onclick="deleteVideoByUser(${v.id})">🗑️</button>
+                                <div class="svideo-action-label">Sil</div>
+                            </div>` : ''}
                         </div>
                     </div>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
         }
 
         async function likeSVideo(videoId) {
@@ -1057,7 +1074,7 @@
             document.getElementById('videoDescription').innerText = v.description || '';
             document.getElementById('normalActionsBar').style.display = 'flex';
             document.getElementById('normalCommentsSection').style.display = 'flex';
-            document.getElementById('ownerDeleteVideoBtn').style.display = (currentUser && isOwnerUser(currentUser.username)) ? 'inline-flex' : 'none';
+            document.getElementById('ownerDeleteVideoBtn').style.display = canDeleteVideo(v.author) ? 'inline-flex' : 'none';
             renderInteractionUI();
             renderSubButton(v.author);
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1127,7 +1144,9 @@
             if (data && data.length) {
                 currentUser = data[0];
                 localStorage.setItem('oldtube_user', JSON.stringify(currentUser));
-                updateUserUI(); closeModal('loginModal');
+                updateUserUI();
+                renderSVideos();
+                closeModal('loginModal');
             } else alert("Hatalı kullanıcı adı veya şifre.");
         }
 
@@ -1137,11 +1156,19 @@
             if (data && data.length) {
                 currentUser = data[0];
                 localStorage.setItem('oldtube_user', JSON.stringify(currentUser));
-                updateUserUI(); closeModal('registerModal'); fetchCloudData();
+                updateUserUI();
+                closeModal('registerModal');
+                fetchCloudData();
             }
         }
 
-        function logout() { currentUser = null; localStorage.removeItem('oldtube_user'); updateUserUI(); switchTab('normal'); }
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('oldtube_user');
+            updateUserUI();
+            renderSVideos();
+            switchTab('normal');
+        }
 
         function updateUserUI() {
             const loggedIn = !!currentUser;
@@ -1325,13 +1352,27 @@
             fetchCloudData();
         }
 
+        async function deleteVideoByUser(id) {
+            const v = loadedVideos.find(x => x.id === id);
+            if (!v || !canDeleteVideo(v.author)) return alert("Bu videoyu silme yetkiniz yok.");
+            if (!confirm(`"${v.title}" videosu silinsin mi?`)) return;
+            await supabaseClient.from('videos').delete().eq('id', id);
+            if (currentPlayingVideo && currentPlayingVideo.id === id) {
+                currentPlayingVideo = null;
+                document.getElementById('playerHolder').innerHTML = '<div class="placeholder-text">Video silindi. Başka bir video seçin.</div>';
+                document.getElementById('normalActionsBar').style.display = 'none';
+                document.getElementById('normalCommentsSection').style.display = 'none';
+            }
+            await fetchCloudData();
+            renderModVideoList();
+        }
+
         function openModPanel() { openModal('modPanelModal'); renderModVideoList(); }
         function switchModTab(tab) { ['warn','ban','hbs','videos'].forEach(t => { document.getElementById(`modTabPanel-${t}`).classList.toggle('active', t === tab); document.getElementById(`modTabBtn-${t}`).classList.toggle('active', t === tab); }); }
         function renderModVideoList() {
             const q = (document.getElementById('modVideoSearchInput').value || '').toLowerCase();
-            document.getElementById('modVideoListContainer').innerHTML = loadedVideos.filter(v => v.title.toLowerCase().includes(q)).map(v => `<div class="mod-video-row"><span>${v.title} (${v.author})</span><button class="mod-danger-btn" onclick="deleteVideoAsOwner(${v.id})">Sil</button></div>`).join('');
+            document.getElementById('modVideoListContainer').innerHTML = loadedVideos.filter(v => v.title.toLowerCase().includes(q)).map(v => `<div class="mod-video-row"><span>${v.title} (${v.author})</span><button class="mod-danger-btn" onclick="deleteVideoByUser(${v.id})">Sil</button></div>`).join('');
         }
-        async function deleteVideoAsOwner(id) { if (!confirm('Silinsin mi?')) return; await supabaseClient.from('videos').delete().eq('id', id); fetchCloudData(); renderModVideoList(); }
         async function sendWarning() { await supabaseClient.from('warnings').insert([{ target_username: document.getElementById('warnTargetUsername').value.trim(), message: document.getElementById('warnMessage').value.trim(), seen: false }]); alert('Gönderildi.'); }
         async function banUser() { await supabaseClient.from('users').update({ banned: true, ban_reason: document.getElementById('banReason').value.trim() }).ilike('username', document.getElementById('banTargetUsername').value.trim()); alert('Banlandı.'); }
         async function unbanUser() { await supabaseClient.from('users').update({ banned: false, ban_reason: null }).ilike('username', document.getElementById('banTargetUsername').value.trim()); alert('Ban kaldırıldı.'); }
