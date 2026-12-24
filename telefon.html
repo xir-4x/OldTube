@@ -15,7 +15,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        /* ÜST ÇENTİK / SAAT BÖLGESİNİN BEYAZ KALMAMASI İÇİN */
         html {
             background-color: #ffe5ec;
             transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -119,7 +118,6 @@
             position: relative;
         }
 
-        /* iOS Safari'de background-attachment: fixed yerine %100 çalışan sabit arka plan */
         body::before {
             content: '';
             position: fixed;
@@ -137,6 +135,11 @@
 
         body.profile-active-page::before {
             background: var(--profile-page-bg) !important;
+            animation: none;
+        }
+
+        body.svideos-active-page::before {
+            background: #000000 !important;
             animation: none;
         }
 
@@ -208,17 +211,6 @@
         }
 
         .token-badge:active { transform: scale(0.9); }
-
-        .premium-badge {
-            background: linear-gradient(135deg, #a855f7, #6366f1);
-            color: #fff;
-            font-weight: 800;
-            font-size: 10px;
-            padding: 3px 9px;
-            border-radius: 999px;
-            margin-left: 4px;
-            display: inline-block;
-        }
 
         header {
             position: sticky;
@@ -419,14 +411,104 @@
             flex: 1;
         }
 
-        #normalView, #subscriptionsView, #profileView {
+        #normalView, #svideosView, #subscriptionsView, #profileView {
             flex-direction: column;
             gap: 14px;
             width: 100%;
             animation: floatIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
         }
         #normalView { display: flex; }
-        #subscriptionsView, #profileView { display: none; }
+        #svideosView, #subscriptionsView, #profileView { display: none; }
+
+        /* ================= SVIDEOS (DİKEY KISA VİDEO) ================= */
+        .svideos-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            scroll-snap-type: y mandatory;
+            overflow-y: auto;
+            max-height: calc(100vh - 185px);
+            padding-bottom: 12px;
+            scrollbar-width: none;
+        }
+        .svideos-feed::-webkit-scrollbar { display: none; }
+
+        .svideo-card {
+            position: relative;
+            width: 100%;
+            min-height: calc(100vh - 210px);
+            max-height: 700px;
+            border-radius: 28px;
+            overflow: hidden;
+            background: #000;
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            scroll-snap-align: start;
+            flex-shrink: 0;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+            animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .svideo-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .svideo-overlay {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 18px 14px 16px 14px;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .svideo-meta {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .svideo-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .svideo-action-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #fff;
+            font-size: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .svideo-action-btn:active { transform: scale(0.85); }
+
+        .svideo-action-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 2px;
+        }
 
         .video-container {
             position: relative;
@@ -478,8 +560,7 @@
 
         .video-card:active { background: var(--card-hover); transform: scale(0.95); }
 
-        .video-card img { width: 126px; height: 76px; object-fit: cover; border-radius: 18px; background: #222; flex-shrink: 0; transition: transform 0.3s ease; }
-        .video-card:active img { transform: scale(0.97); }
+        .video-card img { width: 126px; height: 76px; object-fit: cover; border-radius: 18px; background: #222; flex-shrink: 0; }
         .video-card-info h4 { font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--text-color); }
 
         .channel-card {
@@ -520,8 +601,8 @@
             bottom: max(12px, env(safe-area-inset-bottom));
             left: 50%;
             transform: translateX(-50%);
-            width: calc(100% - 20px);
-            max-width: 420px;
+            width: calc(100% - 16px);
+            max-width: 428px;
             background: var(--bottom-nav-bg);
             backdrop-filter: blur(34px) saturate(210%);
             -webkit-backdrop-filter: blur(34px) saturate(210%);
@@ -531,7 +612,7 @@
             display: flex;
             justify-content: space-around;
             align-items: center;
-            padding: 6px;
+            padding: 5px;
             z-index: 120;
             overflow: hidden;
             animation: slideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -558,9 +639,9 @@
             background: transparent;
             border: none;
             color: var(--subtext-color);
-            font-size: 9.5px;
+            font-size: 9px;
             font-weight: 700;
-            padding: 8px 2px;
+            padding: 7px 1px;
             border-radius: 999px;
             cursor: pointer;
             white-space: nowrap;
@@ -570,7 +651,7 @@
         }
 
         .bottom-nav-item:active { transform: scale(0.86); }
-        .bottom-nav-item .nav-ico { font-size: 18px; transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .bottom-nav-item .nav-ico { font-size: 17px; transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
         .bottom-nav-item.nav-active .nav-ico { transform: translateY(-1px) scale(1.1); }
         .bottom-nav-item.nav-active {
             color: #fff;
@@ -687,6 +768,11 @@
                 <aside class="sidebar" id="videoList"></aside>
             </div>
 
+            <!-- SVIDEOS (DİKEY KISA VİDEO) SEKMESİ -->
+            <div id="svideosView">
+                <div class="svideos-feed" id="svideosFeed"></div>
+            </div>
+
             <div id="subscriptionsView">
                 <div class="section-heading">Abone Olduğun Kanallar</div>
                 <div id="subsChannelsList" style="display:flex; flex-direction:column; gap:10px;"></div>
@@ -718,6 +804,10 @@
             <button class="bottom-nav-item nav-active" id="btnNormal" onclick="switchTab('normal')">
                 <span class="nav-ico">🏠</span>
                 <span>Videolar</span>
+            </button>
+            <button class="bottom-nav-item" id="btnSVideos" onclick="switchTab('svideos')">
+                <span class="nav-ico">⚡</span>
+                <span>SVideos</span>
             </button>
             <button class="bottom-nav-item" id="btnSubs" onclick="switchTab('subscriptions')">
                 <span class="nav-ico">🔔</span>
@@ -764,6 +854,11 @@
     <div class="modal" id="uploadModal">
         <div class="modal-content glass">
             <h3>🎬 Video Yükle</h3>
+            <label class="form-label">📺 Video Türü</label>
+            <select id="vTypeInput">
+                <option value="normal">🏠 Normal Video</option>
+                <option value="svideo">⚡ SVideos (Dikey Kısa Video)</option>
+            </select>
             <label class="form-label">📝 Video Başlığı</label>
             <input type="text" id="vTitle" placeholder="Başlık" maxlength="100">
             <label class="form-label">📄 Açıklama</label>
@@ -862,9 +957,12 @@
         function updateStatusBarColor() {
             const metaTheme = document.getElementById('themeColorMeta');
             const isProfile = document.body.classList.contains('profile-active-page');
+            const isSVideos = document.body.classList.contains('svideos-active-page');
             let targetColor;
 
-            if (isProfile) {
+            if (isSVideos) {
+                targetColor = '#000000';
+            } else if (isProfile) {
                 targetColor = (viewedProfileUser && viewedProfileUser.profile_bg_color)
                     ? viewedProfileUser.profile_bg_color
                     : (getComputedStyle(document.documentElement).getPropertyValue('--profile-page-bg').trim() || '#0b2545');
@@ -890,7 +988,8 @@
             loadedVideos = vData || [];
             const { data: uData } = await supabaseClient.from('users').select('*');
             loadedUsers = uData || [];
-            renderVideos(loadedVideos);
+            renderVideos(loadedVideos.filter(v => v.type !== 'svideo'));
+            renderSVideos();
         }
 
         function renderVideos(list) {
@@ -903,6 +1002,52 @@
                 d.innerHTML = `<img src="${v.thumb || 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=300'}"><div class="video-card-info"><h4>${v.title}</h4><span style="font-size:11px;opacity:0.8;">${v.author} ${checkOwnerBadge(v.author)}</span></div>`;
                 c.appendChild(d);
             });
+        }
+
+        function renderSVideos() {
+            const feed = document.getElementById('svideosFeed');
+            if (!feed) return;
+            const sList = loadedVideos.filter(v => v.type === 'svideo');
+            const displayList = sList.length ? sList : loadedVideos;
+            if (!displayList.length) {
+                feed.innerHTML = '<div style="color:#fff; text-align:center; padding:40px; opacity:0.8;">Henüz kısa video yok.</div>';
+                return;
+            }
+            feed.innerHTML = displayList.map(v => `
+                <div class="svideo-card">
+                    <video src="${v.url}" controls loop playsinline onclick="this.paused ? this.play() : this.pause()"></video>
+                    <div class="svideo-overlay">
+                        <div class="svideo-meta">
+                            <span class="clickable-user" style="font-weight:800; font-size:14px;" onclick="switchTab('profile','${v.author}')">@${v.author} ${checkOwnerBadge(v.author)}</span>
+                            <div style="font-size:14px; font-weight:700;">${v.title}</div>
+                            <div style="font-size:12px; opacity:0.85;">${v.description || ''}</div>
+                        </div>
+                        <div class="svideo-actions">
+                            <div style="text-align:center;">
+                                <button class="svideo-action-btn" onclick="likeSVideo(${v.id})">❤️</button>
+                                <div class="svideo-action-label" id="sv-like-${v.id}">${(v.likes || []).length}</div>
+                            </div>
+                            <div style="text-align:center;">
+                                <button class="svideo-action-btn" onclick="shareVideoObj(${v.id})">🔗</button>
+                                <div class="svideo-action-label">Paylaş</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function likeSVideo(videoId) {
+            if (!currentUser) return alert("Beğenmek için giriş yapmalısınız!");
+            const v = loadedVideos.find(x => x.id === videoId);
+            if (!v) return;
+            let likes = v.likes || [];
+            const u = currentUser.username;
+            likes = likes.includes(u) ? likes.filter(x => x !== u) : [...likes, u];
+            v.likes = likes;
+            const lbl = document.getElementById(`sv-like-${videoId}`);
+            if (lbl) lbl.innerText = likes.length;
+            await supabaseClient.from('videos').update({ likes }).eq('id', videoId);
         }
 
         function playVideo(v) {
@@ -1016,6 +1161,7 @@
         function switchTab(tab, usernameTarget) {
             const views = {
                 normal: document.getElementById('normalView'),
+                svideos: document.getElementById('svideosView'),
                 subscriptions: document.getElementById('subscriptionsView'),
                 profile: document.getElementById('profileView')
             };
@@ -1031,14 +1177,20 @@
                 }
             });
 
-            ['btnNormal','btnSubs','btnProfile'].forEach(id => document.getElementById(id).classList.remove('nav-active'));
+            ['btnNormal','btnSVideos','btnSubs','btnProfile'].forEach(id => document.getElementById(id).classList.remove('nav-active'));
+            document.body.classList.remove('profile-active-page', 'svideos-active-page');
+
             if (tab === 'normal') {
-                document.body.classList.remove('profile-active-page');
                 document.getElementById('btnNormal').classList.add('nav-active');
                 updateStatusBarColor();
             }
+            if (tab === 'svideos') {
+                document.body.classList.add('svideos-active-page');
+                document.getElementById('btnSVideos').classList.add('nav-active');
+                renderSVideos();
+                updateStatusBarColor();
+            }
             if (tab === 'subscriptions') {
-                document.body.classList.remove('profile-active-page');
                 document.getElementById('btnSubs').classList.add('nav-active');
                 renderSubscriptionsTab();
                 updateStatusBarColor();
@@ -1095,8 +1247,15 @@
             loadedVideos.filter(v => v.author.toLowerCase() === viewedProfileUser.username.toLowerCase()).forEach(v => {
                 const d = document.createElement('div');
                 d.className = 'video-card';
-                d.onclick = () => { switchTab('normal'); playVideo(v); };
-                d.innerHTML = `<img src="${v.thumb || ''}"><div class="video-card-info"><h4>${v.title}</h4><span style="font-size:11px;opacity:0.8;">${v.author}</span></div>`;
+                d.onclick = () => {
+                    if (v.type === 'svideo') {
+                        switchTab('svideos');
+                    } else {
+                        switchTab('normal');
+                        playVideo(v);
+                    }
+                };
+                d.innerHTML = `<img src="${v.thumb || ''}"><div class="video-card-info"><h4>${v.title}</h4><span style="font-size:11px;opacity:0.8;">${v.type === 'svideo' ? '⚡ SVideo • ' : ''}${v.author}</span></div>`;
                 grid.appendChild(d);
             });
         }
@@ -1117,6 +1276,7 @@
 
         async function addVideo() {
             if (!currentUser) return;
+            const type = document.getElementById('vTypeInput').value;
             const title = document.getElementById('vTitle').value.trim(), desc = document.getElementById('vDesc').value.trim();
             const vf = document.getElementById('vFileInput').files[0], tf = document.getElementById('vThumbInput').files[0];
             if (!title || !vf) return alert("Başlık ve video seçin.");
@@ -1129,8 +1289,9 @@
                 await supabaseClient.storage.from('videos').upload(tName, tf);
                 tUrl = `${SUPABASE_URL}/storage/v1/object/public/videos/${tName}`;
             }
-            await supabaseClient.from('videos').insert([{ title, url: vUrl, thumb: tUrl, description: desc, author: currentUser.username, type: 'normal' }]);
-            closeModal('uploadModal'); fetchCloudData();
+            await supabaseClient.from('videos').insert([{ title, url: vUrl, thumb: tUrl, description: desc, author: currentUser.username, type }]);
+            closeModal('uploadModal');
+            fetchCloudData();
         }
 
         function openModPanel() { openModal('modPanelModal'); renderModVideoList(); }
@@ -1145,10 +1306,9 @@
         async function unbanUser() { await supabaseClient.from('users').update({ banned: false, ban_reason: null }).ilike('username', document.getElementById('banTargetUsername').value.trim()); alert('Ban kaldırıldı.'); }
         async function publishAnnouncement() { await supabaseClient.from('announcements').insert([{ message: document.getElementById('hbsMessage').value.trim() }]); alert('Yayınlandı.'); }
 
-        // TELEFONLARIN KENDİ (OEM) PAYLAŞIM MENÜSÜ
-        async function shareCurrentVideo() {
+        async function shareVideoWithNativeMenu(video) {
             const sharerName = (currentUser && currentUser.username) ? currentUser.username : "Bir kullanıcı";
-            const videoName = (currentPlayingVideo && currentPlayingVideo.title) ? currentPlayingVideo.title : "bu videoyu";
+            const videoName = (video && video.title) ? video.title : "bu videoyu";
             const shareText = `${sharerName}, Size OldTube’ta paylaşılan ${videoName} bunu paylaştı. Hadi! Siz de gelin ve burada keyfinize bakın!`;
             const shareUrl = window.location.href;
 
@@ -1160,13 +1320,9 @@
                         url: shareUrl
                     });
                 } catch (err) {
-                    // Kullanıcı paylaşım menüsünü iptal ederse sessizce geç
-                    if (err.name !== 'AbortError') {
-                        console.error('Paylaşım hatası:', err);
-                    }
+                    if (err.name !== 'AbortError') console.error('Paylaşım hatası:', err);
                 }
             } else {
-                // Desteklemeyen masaüstü tarayıcılar için panoya kopyalama yedeği
                 try {
                     await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
                     alert("Paylaşım mesajı ve bağlantı kopyalandı!");
@@ -1174,6 +1330,15 @@
                     alert(`${shareText}\n${shareUrl}`);
                 }
             }
+        }
+
+        function shareCurrentVideo() {
+            shareVideoWithNativeMenu(currentPlayingVideo);
+        }
+
+        function shareVideoObj(videoId) {
+            const v = loadedVideos.find(x => x.id === videoId);
+            shareVideoWithNativeMenu(v);
         }
 
         function openModal(id) { document.getElementById(id).style.display = 'flex'; }
