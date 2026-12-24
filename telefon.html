@@ -71,16 +71,6 @@
             100% { transform: translateX(220%) skewX(-22deg); }
         }
 
-        @keyframes floatIn {
-            from { opacity: 0; transform: translateY(10px) scale(0.98); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(45px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
         * {
             box-sizing: border-box;
             margin: 0;
@@ -464,7 +454,7 @@
         .modal-content input, .modal-content select, .modal-content textarea { padding: 12px 14px; border-radius: 16px; border: 1px solid var(--glass-border); background: var(--input-bg); color: var(--text-color); outline: none; font-size: 14px; width: 100%; }
 
         .form-label { font-size: 12px; font-weight: 800; margin-top: 4px; }
-        .upload-hint { font-size: 11px; opacity: 0.72; }
+        .color-picker-group { display: flex; align-items: center; justify-content: space-between; background: var(--input-bg); padding: 10px 14px; border-radius: 16px; border: 1px solid var(--glass-border); }
         .mod-tabs { display: flex; gap: 6px; }
         .mod-tab-btn { flex: 1; padding: 9px 6px; border-radius: 999px; border: 1px solid var(--glass-border); background: var(--input-bg); color: var(--text-color); font-size: 12px; font-weight: 700; cursor: pointer; }
         .mod-tab-btn.active { background: #1d9bf0; color: #fff; border-color: #1d9bf0; }
@@ -673,6 +663,14 @@
             <input type="file" id="pAvatarInput" accept="image/*">
             <label class="form-label">Arka Plan Müziği:</label>
             <input type="file" id="pMusicInput" accept="audio/mp3,audio/wav">
+            <div class="color-picker-group">
+                <label style="font-size:12px; font-weight:bold;">1. Renk (İsim & Çerçeve):</label>
+                <input type="color" id="pPrimaryColorInput" value="#ff0055" style="width:44px; height:32px; border:none;">
+            </div>
+            <div class="color-picker-group">
+                <label style="font-size:12px; font-weight:bold;">2. Renk (Sayfa Arka Planı):</label>
+                <input type="color" id="pBgColorInput" value="#0b2545" style="width:44px; height:32px; border:none;">
+            </div>
             <label class="form-label">Biyografi:</label>
             <textarea id="pBioInput" placeholder="Biyografi"></textarea>
             <button class="btn btn-primary" id="saveProfileBtn" onclick="saveProfile()">Değişiklikleri Kaydet</button>
@@ -689,6 +687,7 @@
         let loadedUsers = [];
         let currentUser = JSON.parse(localStorage.getItem('oldtube_user')) || null;
         let currentPlayingVideo = null;
+        let viewedProfileUser = null;
         const OWNER_USERNAME = "xir-4x";
         const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150";
 
@@ -696,8 +695,39 @@
         function checkOwnerBadge(u) { return isOwnerUser(u) ? '<span class="owner-badge">OWNER ✓</span>' : ''; }
         function cleanFileName(s) { return s.replace(/[^a-zA-Z0-9.\-_]/g, '_'); }
 
+        function adjustColorBrightness(hex, percent) {
+            let num = parseInt(hex.replace("#",""), 16),
+                amt = Math.round(2.55 * percent),
+                R = (num >> 16) + amt,
+                B = (num >> 8 & 0x00FF) + amt,
+                G = (num & 0x0000FF) + amt;
+            return "#" + (0x1000000 + (R<255?R<1?0:R:255)*0x10000 + (B<255?B<1?0:B:255)*0x100 + (G<255?G<1?0:G:255)).toString(16).slice(1);
+        }
+
+        // ÜST DURUM ÇUBUĞU (SAAT/PİL) & HTML ARKA PLAN RENGİNİ AKTİF SEKMeye GÖRE GÜNCELLE
+        function updateStatusBarColor() {
+            const metaTheme = document.getElementById('themeColorMeta');
+            const isProfile = document.body.classList.contains('profile-active-page');
+            let targetColor;
+
+            if (isProfile) {
+                targetColor = (viewedProfileUser && viewedProfileUser.profile_bg_color)
+                    ? viewedProfileUser.profile_bg_color
+                    : (getComputedStyle(document.documentElement).getPropertyValue('--profile-page-bg').trim() || '#0b2545');
+            } else {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                targetColor = currentTheme === 'dark' ? '#11060a' : '#ffe5ec';
+            }
+
+            document.documentElement.style.backgroundColor = targetColor;
+            if (metaTheme) {
+                metaTheme.setAttribute('content', targetColor);
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             updateUserUI();
+            updateStatusBarColor();
             fetchCloudData();
         });
 
@@ -835,9 +865,23 @@
             document.getElementById('profileView').style.display = tab === 'profile' ? 'flex' : 'none';
 
             ['btnNormal','btnSubs','btnProfile'].forEach(id => document.getElementById(id).classList.remove('nav-active'));
-            if (tab === 'normal') { document.body.classList.remove('profile-active-page'); document.getElementById('btnNormal').classList.add('nav-active'); }
-            if (tab === 'subscriptions') { document.body.classList.remove('profile-active-page'); document.getElementById('btnSubs').classList.add('nav-active'); renderSubscriptionsTab(); }
-            if (tab === 'profile') { document.body.classList.add('profile-active-page'); document.getElementById('btnProfile').classList.add('nav-active'); renderProfile(usernameTarget); }
+            if (tab === 'normal') {
+                document.body.classList.remove('profile-active-page');
+                document.getElementById('btnNormal').classList.add('nav-active');
+                updateStatusBarColor();
+            }
+            if (tab === 'subscriptions') {
+                document.body.classList.remove('profile-active-page');
+                document.getElementById('btnSubs').classList.add('nav-active');
+                renderSubscriptionsTab();
+                updateStatusBarColor();
+            }
+            if (tab === 'profile') {
+                document.body.classList.add('profile-active-page');
+                document.getElementById('btnProfile').classList.add('nav-active');
+                renderProfile(usernameTarget);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function renderSubscriptionsTab() {
@@ -851,16 +895,38 @@
         }
 
         async function renderProfile(username) {
-            const { data } = await supabaseClient.from('users').select('*').ilike('username', username);
+            const target = username || (currentUser ? currentUser.username : null);
+            if (!target) return;
+            const { data } = await supabaseClient.from('users').select('*').ilike('username', target);
             if (!data || !data.length) return;
-            const u = data[0];
-            document.getElementById('profileNameDisplay').innerHTML = u.username + ' ' + checkOwnerBadge(u.username);
-            document.getElementById('profileBioDisplay').innerText = u.bio || 'Biyografi yok.';
-            document.getElementById('profileAvatarDisplay').src = u.avatar || DEFAULT_AVATAR;
-            document.getElementById('editProfileBtn').style.display = (currentUser && currentUser.username.toLowerCase() === u.username.toLowerCase()) ? 'inline-flex' : 'none';
+            viewedProfileUser = data[0];
+
+            const primaryColor = viewedProfileUser.profile_color || '#ff0055';
+            const pageBgColor = viewedProfileUser.profile_bg_color || '#0b2545';
+            const cardDarkerBg = adjustColorBrightness(pageBgColor, -30);
+
+            document.documentElement.style.setProperty('--profile-primary-color', primaryColor);
+            document.documentElement.style.setProperty('--profile-page-bg', pageBgColor);
+            document.documentElement.style.setProperty('--profile-card-darker-bg', cardDarkerBg);
+
+            // Profil sekmesinde üst durum çubuğunu profilin kendi rengine çevir
+            updateStatusBarColor();
+
+            document.getElementById('profileNameDisplay').innerHTML = viewedProfileUser.username + ' ' + checkOwnerBadge(viewedProfileUser.username);
+            document.getElementById('profileBioDisplay').innerText = viewedProfileUser.bio || 'Biyografi yok.';
+            document.getElementById('profileAvatarDisplay').src = viewedProfileUser.avatar || DEFAULT_AVATAR;
+
+            const isMyOwn = currentUser && currentUser.username.toLowerCase() === viewedProfileUser.username.toLowerCase();
+            document.getElementById('editProfileBtn').style.display = isMyOwn ? 'inline-flex' : 'none';
+            if (isMyOwn) {
+                document.getElementById('pPrimaryColorInput').value = primaryColor;
+                document.getElementById('pBgColorInput').value = pageBgColor;
+                document.getElementById('pBioInput').value = viewedProfileUser.bio || '';
+            }
+
             const grid = document.getElementById('profileVideosGrid');
             grid.innerHTML = '';
-            loadedVideos.filter(v => v.author.toLowerCase() === u.username.toLowerCase()).forEach(v => {
+            loadedVideos.filter(v => v.author.toLowerCase() === viewedProfileUser.username.toLowerCase()).forEach(v => {
                 const d = document.createElement('div');
                 d.className = 'video-card';
                 d.onclick = () => { switchTab('normal'); playVideo(v); };
@@ -872,10 +938,15 @@
         async function saveProfile() {
             if (!currentUser) return;
             const bio = document.getElementById('pBioInput').value.trim();
-            await supabaseClient.from('users').update({ bio }).eq('id', currentUser.id);
+            const color = document.getElementById('pPrimaryColorInput').value;
+            const bg = document.getElementById('pBgColorInput').value;
+            await supabaseClient.from('users').update({ bio, profile_color: color, profile_bg_color: bg }).eq('id', currentUser.id);
             currentUser.bio = bio;
+            currentUser.profile_color = color;
+            currentUser.profile_bg_color = bg;
             localStorage.setItem('oldtube_user', JSON.stringify(currentUser));
-            closeModal('editProfileModal'); renderProfile(currentUser.username);
+            closeModal('editProfileModal');
+            renderProfile(currentUser.username);
         }
 
         async function addVideo() {
@@ -917,11 +988,7 @@
             const nextTheme = isLight ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', nextTheme);
             document.body.setAttribute('data-theme', nextTheme);
-
-            const metaTheme = document.getElementById('themeColorMeta');
-            if (metaTheme) {
-                metaTheme.setAttribute('content', nextTheme === 'dark' ? '#11060a' : '#ffe5ec');
-            }
+            updateStatusBarColor();
         }
     </script>
 </body>
