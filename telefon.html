@@ -1149,7 +1149,7 @@
         async function shareCurrentVideo() {
             const sharerName = (currentUser && currentUser.username) ? currentUser.username : "Bir kullanıcı";
             const videoName = (currentPlayingVideo && currentPlayingVideo.title) ? currentPlayingVideo.title : "bu videoyu";
-            const shareText = `${sharerName}, Size OldTube’ta paylaşılan ${videoName} adlı videoyu paylaştı. Hadi! Siz de gelin ve burada keyfinize bakın!`;
+            const shareText = `${sharerName}, Size OldTube’ta paylaşılan ${videoName} bunu paylaştı. Hadi! Siz de gelin ve burada keyfinize bakın!`;
             const shareUrl = window.location.href;
 
             if (navigator.share) {
